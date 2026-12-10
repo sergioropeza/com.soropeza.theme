@@ -607,7 +607,12 @@ public class ThemeStore {
 			translateGadget(content, gadget, trxName);
 	}
 
-	private static String gadgetName(Object[] gadget, String adLanguage) {
+	/**
+	 * @param gadget     row of {@link #GADGETS}
+	 * @param adLanguage AD_Language
+	 * @return the Spanish name for a Spanish language, else the English one
+	 */
+	public static String gadgetName(Object[] gadget, String adLanguage) {
 		return (String) (adLanguage != null && adLanguage.startsWith("es") ? gadget[1] : gadget[2]);
 	}
 

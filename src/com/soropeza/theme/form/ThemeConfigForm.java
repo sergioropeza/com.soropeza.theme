@@ -47,6 +47,7 @@ import org.compiere.util.DB;
 import org.compiere.util.DisplayType;
 import org.compiere.util.Env;
 import org.compiere.util.Language;
+import org.compiere.util.Msg;
 import org.compiere.util.Trx;
 import org.compiere.util.Util;
 import org.zkoss.zk.ui.Component;
@@ -85,23 +86,22 @@ public class ThemeConfigForm extends ADForm {
 	};
 
 	/**
-	 * Sample styles: Spanish name, English name, Spanish hint, English hint, accent color, login hero color.
+	 * Sample styles: message of the name (the hint is the same key + "Hint"), accent color, login hero color.
 	 * Every accent keeps white button text at WCAG AA (4.5:1 or more).
 	 */
 	private static final String[][] STYLES = {
-		{ "Océano", "Ocean", "El azul de siempre: sobrio y neutro.", "The classic blue: sober and neutral.", "#2563eb", "#1e40af" },
-		{ "Esmeralda", "Emerald", "Fresco: salud, servicios, agro.", "Fresh: health, services, agriculture.", "#047857", "#064e3b" },
-		{ "Bosque", "Forest", "Natural: alimentos, campo, sostenibilidad.", "Natural: food, farming, sustainability.", "#15803d", "#14532d" },
-		{ "Petróleo", "Teal", "Técnico: logística, industria, energía.", "Technical: logistics, industry, energy.", "#0e7490", "#164e63" },
-		{ "Violeta", "Violet", "Moderno: tecnología, educación, diseño.", "Modern: technology, education, design.", "#6d28d9", "#4c1d95" },
-		{ "Frambuesa", "Raspberry", "Cálido: moda, retail, cosmética.", "Warm: fashion, retail, cosmetics.", "#be185d", "#831843" },
-		{ "Terracota", "Terracotta", "Enérgico: construcción, restaurantes.", "Energetic: construction, restaurants.", "#c2410c", "#7c2d12" },
-		{ "Grafito", "Graphite", "Corporativo: finanzas, legal, consultoría.", "Corporate: finance, legal, consulting.", "#334155", "#0f172a" },
+		{ "SOP_CfgStyleOcean", "#2563eb", "#1e40af" },
+		{ "SOP_CfgStyleEmerald", "#047857", "#064e3b" },
+		{ "SOP_CfgStyleForest", "#15803d", "#14532d" },
+		{ "SOP_CfgStyleTeal", "#0e7490", "#164e63" },
+		{ "SOP_CfgStyleViolet", "#6d28d9", "#4c1d95" },
+		{ "SOP_CfgStyleRaspberry", "#be185d", "#831843" },
+		{ "SOP_CfgStyleTerracotta", "#c2410c", "#7c2d12" },
+		{ "SOP_CfgStyleGraphite", "#334155", "#0f172a" },
 	};
 
 	/** Session context */
 	private Properties ctx;
-	private boolean es;
 	private ThemeStore store;
 	private final List<Div> styleCards = new ArrayList<Div>();
 
@@ -146,7 +146,6 @@ public class ThemeConfigForm extends ADForm {
 	@Override
 	protected void initForm() {
 		ctx = Env.getCtx();
-		es = Env.getAD_Language(ctx).startsWith("es");
 		store = new ThemeStore(ctx);
 		setSclass("sop-cfg");
 		ZKUpdateUtil.setHeight(this, "100%");
@@ -154,8 +153,13 @@ public class ThemeConfigForm extends ADForm {
 		build();
 	}
 
-	private String t(String spanish, String english) {
-		return es ? spanish : english;
+	/**
+	 * @param AD_Message message value (SOP_Cfg*)
+	 * @param args       values for the placeholders of the text
+	 * @return the text in the language of the session
+	 */
+	private String msg(String AD_Message, Object... args) {
+		return ThemeMessages.get(Env.getAD_Language(ctx), AD_Message, args);
 	}
 
 	/* ================================================================== */
@@ -175,20 +179,16 @@ public class ThemeConfigForm extends ADForm {
 
 		Div header = new Div();
 		header.setSclass("sop-cfg-header");
-		Label title = new Label(t("Configuración del tema", "Theme Configuration"));
+		Label title = new Label(msg("SOP_CfgTitle"));
 		title.setSclass("sop-cfg-title");
 		header.appendChild(title);
 		String client = MClient.get(ctx, store.getAD_Client_ID()).getName();
-		Label subtitle = new Label(t("Empresa: ", "Tenant: ") + client
-			+ (store.isSystem() ? "" : t("  ·  Lo que es de System se muestra en solo lectura",
-				"  ·  System settings are shown read-only")));
+		Label subtitle = new Label(msg("SOP_CfgTenant", client)
+			+ (store.isSystem() ? "" : "  ·  " + msg("SOP_CfgSystemReadOnly")));
 		subtitle.setSclass("sop-cfg-subtitle");
 		header.appendChild(subtitle);
 		if (!ThemeStore.THEME.equals(ThemeManager.getTheme()))
-			header.appendChild(banner(t("El tema activo es \"" + ThemeManager.getTheme() + "\". Este plugin estiliza \"iceblue_c\": "
-				+ "cambiar el SysConfig ZK_THEME para verlo.",
-				"The active theme is \"" + ThemeManager.getTheme() + "\". This plugin styles \"iceblue_c\": "
-				+ "set SysConfig ZK_THEME to see it."), true));
+			header.appendChild(banner(msg("SOP_CfgOtherTheme", ThemeManager.getTheme(), ThemeStore.THEME), true));
 		root.appendChild(header);
 
 		Tabbox tabbox = new Tabbox();
@@ -198,11 +198,11 @@ public class ThemeConfigForm extends ADForm {
 		Tabpanels panels = new Tabpanels();
 		tabbox.appendChild(tabs);
 		tabbox.appendChild(panels);
-		addTab(tabs, panels, t("Apariencia", "Appearance"), buildAppearance());
-		addTab(tabs, panels, t("Modo oscuro", "Dark mode"), buildDarkMode());
-		addTab(tabs, panels, t("Login", "Login"), buildLogin());
-		addTab(tabs, panels, t("Textos del login", "Login texts"), buildTexts());
-		addTab(tabs, panels, t("Dashboard", "Dashboard"), buildDashboard());
+		addTab(tabs, panels, msg("SOP_CfgTabAppearance"), buildAppearance());
+		addTab(tabs, panels, msg("SOP_CfgDarkMode"), buildDarkMode());
+		addTab(tabs, panels, msg("SOP_CfgTabLogin"), buildLogin());
+		addTab(tabs, panels, msg("SOP_CfgTabLoginTexts"), buildTexts());
+		addTab(tabs, panels, msg("SOP_CfgTabDashboard"), buildDashboard());
 		root.appendChild(tabbox);
 
 		Div footer = new Div();
@@ -210,12 +210,12 @@ public class ThemeConfigForm extends ADForm {
 		status = new Label();
 		status.setSclass("sop-cfg-status");
 		footer.appendChild(status);
-		Button reload = ButtonFactory.createButton(t("Recargar", "Reload"), null,
-			t("Descartar los cambios sin guardar", "Discard unsaved changes"));
+		Button reload = ButtonFactory.createButton(msg("SOP_CfgReload"), null,
+			msg("SOP_CfgReloadTip"));
 		LayoutUtils.addSclass("sop-cfg-secondary", reload);
 		reload.addEventListener(Events.ON_CLICK, e -> build());
 		footer.appendChild(reload);
-		Button save = ButtonFactory.createButton(t("Guardar", "Save"), null, null);
+		Button save = ButtonFactory.createButton(msg("SOP_CfgSave"), null, null);
 		LayoutUtils.addSclass("sop-cfg-save", save);
 		save.addEventListener(Events.ON_CLICK, e -> save());
 		footer.appendChild(save);
@@ -283,10 +283,7 @@ public class ThemeConfigForm extends ADForm {
 	}
 
 	private Div systemOnlyBanner() {
-		return banner(t("Estos valores son del client System y valen para todas las empresas. Para cambiarlos, "
-			+ "abrir esta forma con un rol del client System.",
-			"These values belong to the System tenant and apply to every tenant. To change them, open this "
-			+ "form with a System tenant role."), false);
+		return banner(msg("SOP_CfgSystemOnly"), false);
 	}
 
 	private Listbox select(String[][] options, String value) {
@@ -315,11 +312,8 @@ public class ThemeConfigForm extends ADForm {
 		Vlayout content = new Vlayout();
 		content.setSclass("sop-cfg-content");
 
-		Div styles = section(t("Estilos de ejemplo", "Sample styles"),
-			t("Combinaciones listas de color de acento y color del login. Un clic llena los dos campos (este y el de "
-				+ "la pestaña Login); nada cambia hasta pulsar Guardar.",
-				"Ready-made pairs of accent color and login color. One click fills both fields (this one and the one "
-				+ "in the Login tab); nothing changes until you press Save."));
+		Div styles = section(msg("SOP_CfgStyles"),
+			msg("SOP_CfgStylesIntro"));
 		Div gallery = new Div();
 		gallery.setSclass("sop-cfg-styles");
 		for (String[] style : STYLES)
@@ -327,11 +321,8 @@ public class ThemeConfigForm extends ADForm {
 		styles.appendChild(gallery);
 		content.appendChild(styles);
 
-		Div colors = section(t("Color de acento", "Accent color"),
-			t("El color de botones, enlaces, pestañas activas, foco y selección, en claro y en oscuro. "
-				+ "Los tonos de hover, fondo suave y selección se calculan a partir de él.",
-				"The color of buttons, links, active tabs, focus and selection, in light and dark mode. "
-				+ "Hover, soft background and selection shades are derived from it."));
+		Div colors = section(msg("SOP_CfgAccent"),
+			msg("SOP_CfgAccentIntro"));
 		if (!store.isSystem())
 			colors.appendChild(systemOnlyBanner());
 		accentField = new ColorField(store.getSysConfig(ThemeStore.ACCENT_COLOR, 0), ThemeStore.DEFAULT_ACCENT);
@@ -346,28 +337,21 @@ public class ThemeConfigForm extends ADForm {
 			refreshStyleCards();
 		});
 		setting(colors, "SOP_THEME_ACCENT_COLOR",
-			t("Vacío = azul por defecto (" + ThemeStore.DEFAULT_ACCENT + "). Se ve al recargar el navegador (Ctrl+Shift+R).",
-				"Empty = default blue (" + ThemeStore.DEFAULT_ACCENT + "). Shows after a browser reload (Ctrl+Shift+R)."),
+			msg("SOP_CfgAccentHelp", ThemeStore.DEFAULT_ACCENT),
 			accentBox);
 		refreshContrast();
 		content.appendChild(colors);
 
-		Div windows = section(t("Ventanas de datos", "Data windows"), null);
+		Div windows = section(msg("SOP_CfgDataWindows"), null);
 		labelAboveInput = new Checkbox();
-		labelAboveInput.setLabel(t("Etiquetas arriba de cada campo", "Labels above each field"));
+		labelAboveInput.setLabel(msg("SOP_CfgLabelAbove"));
 		labelAboveInput.setChecked("Y".equalsIgnoreCase(store.getEffectiveSysConfig(ThemeStore.LABEL_ABOVE_INPUT, "N")));
 		setting(windows, "ZK_FIELD_LABEL_ABOVE_INPUT",
-			t("Opción nativa de iDempiere para la que está pensado el tema: campos de 32px, grupos como tarjetas y "
-				+ "más aire entre filas. Aplica a esta empresa" + (store.isSystem() ? " (en System: valor por defecto de todas)" : "")
-				+ ", al abrir una ventana nueva.",
-				"Native iDempiere option the theme is designed for: 32px fields, field groups as cards and more "
-				+ "room between rows. Applies to this tenant" + (store.isSystem() ? " (from System: default for all)" : "")
-				+ ", on the next window opened."),
+			msg(store.isSystem() ? "SOP_CfgLabelAboveHelpSystem" : "SOP_CfgLabelAboveHelp"),
 			labelAboveInput);
 
 		String[][] sizes = new String[ThemeStore.LABEL_FONT_SIZES.length + 1][];
-		sizes[0] = new String[] { "", t("Por defecto (12px arriba del campo, 13px al lado)",
-			"Default (12px above the field, 13px beside it)") };
+		sizes[0] = new String[] { "", msg("SOP_CfgLabelSizeDefault") };
 		for (int i = 0; i < ThemeStore.LABEL_FONT_SIZES.length; i++)
 			sizes[i + 1] = new String[] { ThemeStore.LABEL_FONT_SIZES[i], ThemeStore.LABEL_FONT_SIZES[i] + " px" };
 		String currentSize = store.getSysConfig(ThemeStore.LABEL_FONT_SIZE, 0);
@@ -378,7 +362,7 @@ public class ThemeConfigForm extends ADForm {
 		sizeBox.appendChild(labelSize);
 		Div sample = new Div();
 		sample.setSclass("sop-cfg-label-sample");
-		labelSample = new Label(t("Socio del negocio", "Business partner"));
+		labelSample = new Label(Msg.translate(ctx, "C_BPartner_ID"));
 		labelSample.setSclass("sop-cfg-label-sample-text");
 		sample.appendChild(labelSample);
 		Div sampleInput = new Div();
@@ -387,34 +371,26 @@ public class ThemeConfigForm extends ADForm {
 		sample.appendChild(sampleInput);
 		sizeBox.appendChild(sample);
 		setting(windows, "SOP_THEME_LABEL_FONT_SIZE",
-			t("Tamaño del texto de las etiquetas de todos los campos, en las ventanas de datos. Es del client System "
-				+ "(vale para todas las empresas) y se ve al recargar el navegador (Ctrl+Shift+R).",
-				"Font size of every field label in data windows. Belongs to the System tenant (applies to every "
-				+ "tenant) and shows after a browser reload (Ctrl+Shift+R)."),
+			msg("SOP_CfgLabelSizeHelp"),
 			sizeBox);
 		refreshLabelSample();
 		content.appendChild(windows);
 
-		Div header = section(t("Botones del encabezado", "Header buttons"),
-			t("Cada usuario puede cambiar entre claro, oscuro y automático, y entre densidad normal y compacta, "
-				+ "con los dos botones junto a su nombre. Esa elección se guarda en su navegador y tiene prioridad "
-				+ "sobre el modo oscuro configurado aquí.",
-				"Each user can switch between light, dark and automatic, and between normal and compact density, "
-				+ "with the two buttons next to their name. The choice is kept in their browser and wins over the "
-				+ "dark mode configured here."));
+		Div header = section(msg("SOP_CfgHeaderButtons"),
+			msg("SOP_CfgHeaderButtonsIntro"));
 		content.appendChild(header);
 		return content;
 	}
 
 	/** A clickable card with a small drawing of the login panel and a window in the style colors */
 	private Div styleCard(String[] style) {
-		String accent = style[4];
-		String hero = style[5];
+		String accent = style[1];
+		String hero = style[2];
 		Div card = new Div();
 		card.setSclass("sop-cfg-style");
 		card.setAttribute("accent", accent);
 		card.setAttribute("hero", hero);
-		card.setTooltiptext(t("Acento ", "Accent ") + accent + " · Login " + hero);
+		card.setTooltiptext(msg("SOP_CfgStyleTooltip", accent, hero));
 
 		Div mock = new Div();
 		mock.setSclass("sop-cfg-style-mock");
@@ -438,10 +414,10 @@ public class ThemeConfigForm extends ADForm {
 		mock.appendChild(window);
 		card.appendChild(mock);
 
-		Label name = new Label(t(style[0], style[1]));
+		Label name = new Label(msg(style[0]));
 		name.setSclass("sop-cfg-style-name");
 		card.appendChild(name);
-		Label hint = new Label(t(style[2], style[3]));
+		Label hint = new Label(msg(style[0] + "Hint"));
 		hint.setSclass("sop-cfg-style-hint");
 		card.appendChild(hint);
 
@@ -452,17 +428,15 @@ public class ThemeConfigForm extends ADForm {
 
 	private void applyStyle(String[] style) {
 		if (!store.isSystem()) {
-			status.setValue(t("Los colores son del client System: abrir esta forma con un rol de System para cambiarlos.",
-				"Colors belong to the System tenant: open this form with a System role to change them."));
+			status.setValue(msg("SOP_CfgColorsSystemOnly"));
 			return;
 		}
-		accentField.setValue(style[4]);
-		heroColor.setValue(style[5]);
+		accentField.setValue(style[1]);
+		heroColor.setValue(style[2]);
 		refreshContrast();
 		refreshPreview();
 		refreshStyleCards();
-		status.setValue(t("Estilo \"" + style[0] + "\" aplicado. Pulsar Guardar y recargar el navegador (Ctrl+Shift+R) para verlo.",
-			"Style \"" + style[1] + "\" applied. Press Save and reload the browser (Ctrl+Shift+R) to see it."));
+		status.setValue(msg("SOP_CfgStyleApplied", msg(style[0])));
 	}
 
 	/** Marks the card whose colors match the current fields */
@@ -487,13 +461,12 @@ public class ThemeConfigForm extends ADForm {
 	private void refreshContrast() {
 		String color = accentField.getEffectiveValue();
 		double ratio = ColorField.contrastWithWhite(color);
-		String text = t("Contraste con texto blanco: ", "Contrast with white text: ") + String.format("%.1f:1", ratio);
+		String text = msg("SOP_CfgContrast", String.format("%.1f:1", ratio));
 		if (ratio >= 4.5) {
-			accentContrast.setValue(text + t(" · cumple WCAG AA", " · meets WCAG AA"));
+			accentContrast.setValue(text + " · " + msg("SOP_CfgContrastOk"));
 			accentContrast.setSclass("sop-cfg-contrast");
 		} else {
-			accentContrast.setValue(text + t(" · bajo: el texto de los botones va a costar leerse (mínimo 4.5:1)",
-				" · low: button text will be hard to read (minimum 4.5:1)"));
+			accentContrast.setValue(text + " · " + msg("SOP_CfgContrastLow"));
 			accentContrast.setSclass("sop-cfg-contrast sop-cfg-contrast-low");
 		}
 	}
@@ -507,14 +480,8 @@ public class ThemeConfigForm extends ADForm {
 		content.setSclass("sop-cfg-content");
 		scopes = store.getThemeScopes();
 
-		Div section = section(t("A quién se le aplica", "Who gets it"),
-			t("Cada fila es un registro de Theme Customization de esta empresa. Si a un usuario le corresponden varias "
-				+ "filas, se aplica solo la más específica (usuario, después rol, después organización): una fila sin "
-				+ "modo oscuro para un rol le quita el modo oscuro de \"Todos\" a ese rol. "
-				+ "Los cambios se ven al volver a iniciar sesión.",
-				"Each row is a Theme Customization record of this tenant. When several rows match a user only the most "
-				+ "specific one applies (user, then role, then organization): a row without dark mode for a role takes "
-				+ "the \"Everyone\" dark mode away from that role. Changes show on the next login."));
+		Div section = section(msg("SOP_CfgScopes"),
+			msg("SOP_CfgScopesIntro"));
 		scopeList = new Vlayout();
 		scopeList.setSclass("sop-cfg-scopes");
 		section.appendChild(scopeList);
@@ -522,7 +489,7 @@ public class ThemeConfigForm extends ADForm {
 
 		Div add = new Div();
 		add.setSclass("sop-cfg-add");
-		Label addLabel = new Label(t("Agregar:", "Add:"));
+		Label addLabel = new Label(msg("SOP_CfgScopeAdd"));
 		addLabel.setSclass("sop-cfg-label");
 		add.appendChild(addLabel);
 		scopeRoleBox = new Div();
@@ -534,8 +501,8 @@ public class ThemeConfigForm extends ADForm {
 		scopeRoleBox.appendChild(scopeRole);
 		boolean hasRoles = scopeRole.getItemCount() > 0;
 		scopeType = select(hasRoles
-			? new String[][] { { "A", t("Todos", "Everyone") }, { "R", t("Un rol", "A role") }, { "U", t("Un usuario", "A user") } }
-			: new String[][] { { "A", t("Todos", "Everyone") }, { "U", t("Un usuario", "A user") } },
+			? new String[][] { { "A", msg("SOP_CfgScopeEveryone") }, { "R", msg("SOP_CfgScopeRoleType") }, { "U", msg("SOP_CfgScopeUserType") } }
+			: new String[][] { { "A", msg("SOP_CfgScopeEveryone") }, { "U", msg("SOP_CfgScopeUserType") } },
 			hasRoles ? "R" : "A");
 		add.appendChild(scopeType);
 		add.appendChild(scopeRoleBox);
@@ -551,7 +518,7 @@ public class ThemeConfigForm extends ADForm {
 		}
 		add.appendChild(scopeUserBox);
 
-		Label orgLabel = new Label(t("Organización", "Organization"));
+		Label orgLabel = new Label(Msg.translate(ctx, "AD_Org_ID"));
 		add.appendChild(orgLabel);
 		scopeOrg = new Listbox();
 		scopeOrg.setMold("select");
@@ -559,7 +526,7 @@ public class ThemeConfigForm extends ADForm {
 			"SELECT AD_Org_ID, Name FROM AD_Org WHERE AD_Client_ID=? AND IsActive='Y' AND IsSummary='N' AND AD_Org_ID>0 ORDER BY Name", "*");
 		add.appendChild(scopeOrg);
 
-		Button addButton = ButtonFactory.createButton(t("Agregar con modo oscuro", "Add with dark mode"), null, null);
+		Button addButton = ButtonFactory.createButton(msg("SOP_CfgScopeAddDark"), null, null);
 		addButton.addEventListener(Events.ON_CLICK, e -> addScope());
 		add.appendChild(addButton);
 		scopeType.addEventListener(Events.ON_SELECT, e -> refreshScopeType());
@@ -606,14 +573,14 @@ public class ThemeConfigForm extends ADForm {
 	private String describeScope(ThemeScope s) {
 		StringBuilder sb = new StringBuilder();
 		if (s.AD_User_ID > 0)
-			sb.append(t("Usuario: ", "User: ")).append(MUser.get(ctx, s.AD_User_ID).getName());
+			sb.append(msg("SOP_CfgScopeUser", MUser.get(ctx, s.AD_User_ID).getName()));
 		if (s.AD_Role_ID > 0) {
 			if (sb.length() > 0)
 				sb.append(" · ");
-			sb.append(t("Rol: ", "Role: ")).append(MRole.get(ctx, s.AD_Role_ID).getName());
+			sb.append(msg("SOP_CfgScopeRole", MRole.get(ctx, s.AD_Role_ID).getName()));
 		}
 		if (sb.length() == 0)
-			sb.append(t("Todos", "Everyone"));
+			sb.append(msg("SOP_CfgScopeEveryone"));
 		return sb.toString();
 	}
 
@@ -629,18 +596,18 @@ public class ThemeConfigForm extends ADForm {
 			Div who = new Div();
 			who.setSclass("sop-cfg-scope-who");
 			who.appendChild(new Label(describeScope(s)));
-			String org = s.AD_Org_ID == 0 ? t("todas las organizaciones", "every organization")
+			String org = s.AD_Org_ID == 0 ? msg("SOP_CfgScopeAllOrgs")
 				: MOrg.get(ctx, s.AD_Org_ID).getName();
 			Label note = new Label(org
-				+ (s.details > 0 ? t(" · también tiene otras personalizaciones (p. ej. el login)", " · also has other customizations (e.g. the login)") : "")
-				+ (s.isOtherStylesheet() ? t(" · usa otra hoja de estilo: ", " · uses another stylesheet: ") + s.stylesheet : "")
-				+ (s.AD_UserDef_Theme_ID == 0 ? t(" · nueva, sin guardar", " · new, not saved") : ""));
+				+ (s.details > 0 ? " · " + msg("SOP_CfgScopeHasDetails") : "")
+				+ (s.isOtherStylesheet() ? " · " + msg("SOP_CfgScopeOtherStylesheet", s.stylesheet) : "")
+				+ (s.AD_UserDef_Theme_ID == 0 ? " · " + msg("SOP_CfgScopeNotSaved") : ""));
 			note.setSclass("sop-cfg-help");
 			who.appendChild(note);
 			row.appendChild(who);
 
 			Checkbox dark = new Checkbox();
-			dark.setLabel(t("Modo oscuro", "Dark mode"));
+			dark.setLabel(msg("SOP_CfgDarkMode"));
 			dark.setChecked(s.dark);
 			dark.addEventListener(Events.ON_CHECK, e -> {
 				s.dark = dark.isChecked();
@@ -656,9 +623,8 @@ public class ThemeConfigForm extends ADForm {
 			remove.setIconSclass("z-icon-trash");
 			remove.setSclass("sop-cfg-remove");
 			remove.setTooltiptext(s.details > 0
-				? t("Quitar el modo oscuro (el registro se conserva por sus otras personalizaciones)",
-					"Remove dark mode (the record is kept for its other customizations)")
-				: t("Quitar la fila", "Remove the row"));
+				? msg("SOP_CfgScopeRemoveDark")
+				: msg("SOP_CfgScopeRemove"));
 			remove.addEventListener(Events.ON_CLICK, e -> {
 				if (s.AD_UserDef_Theme_ID == 0)
 					scopes.remove(s);
@@ -672,8 +638,7 @@ public class ThemeConfigForm extends ADForm {
 			scopeList.appendChild(row);
 		}
 		if (!any) {
-			Label empty = new Label(t("Nadie tiene modo oscuro configurado: todos ven el tema claro (salvo que lo cambien con el botón del encabezado).",
-				"Nobody has dark mode configured: everyone gets the light theme (unless they switch with the header button)."));
+			Label empty = new Label(msg("SOP_CfgScopesEmpty"));
 			empty.setSclass("sop-cfg-help");
 			scopeList.appendChild(empty);
 		}
@@ -689,7 +654,7 @@ public class ThemeConfigForm extends ADForm {
 		} else if ("U".equals(type)) {
 			Object value = scopeUser == null ? null : scopeUser.getValue();
 			if (!(value instanceof Number) || ((Number) value).intValue() <= 0) {
-				Clients.showNotification(t("Elegir un usuario", "Pick a user"), "warning", scopeUserBox, "end_center", 2500);
+				Clients.showNotification(msg("SOP_CfgScopePickUser"), "warning", scopeUserBox, "end_center", 2500);
 				return;
 			}
 			s.AD_User_ID = ((Number) value).intValue();
@@ -727,27 +692,24 @@ public class ThemeConfigForm extends ADForm {
 		Vlayout settings = new Vlayout();
 		settings.setSclass("sop-cfg-login-settings");
 
-		Div screen = section(t("Pantalla", "Screen"), null);
+		Div screen = section(msg("SOP_CfgScreen"), null);
 		modernLogin = new Checkbox();
-		modernLogin.setLabel(t("Login en pantalla dividida", "Split-screen login"));
+		modernLogin.setLabel(msg("SOP_CfgModernLogin"));
 		modernLogin.setChecked(store.isModernLogin());
 		modernLogin.setDisabled(ro);
-		setting(screen, t("Panel de marca", "Brand panel"),
-			t("Suma el panel de marca a la izquierda de la tarjeta de login (crea el registro de Theme Customization "
-				+ "del client System). Se oculta en pantallas de menos de 1024px.",
-				"Adds the brand panel left of the login card (creates the System tenant Theme Customization record). "
-				+ "Hidden on screens narrower than 1024px."),
+		setting(screen, msg("SOP_CfgBrandPanel"),
+			msg("SOP_CfgModernLoginHelp"),
 			modernLogin);
 		leftPanel = select(new String[][] {
-			{ "Y", t("Visible", "Visible") }, { "H", t("Colapsado", "Collapsed") }, { "I", t("Oculto", "Hidden") } },
+			{ "Y", msg("SOP_CfgVisible") }, { "H", msg("SOP_CfgCollapsed") }, { "I", msg("SOP_CfgHidden") } },
 			store.getEffectiveSysConfig(ThemeStore.LOGIN_LEFT_PANEL, "Y"));
 		leftPanel.setDisabled(ro);
 		setting(screen, "APPLICATION_LOGIN_LEFT_PANEL_SHOWN",
-			t("Opción estándar de iDempiere para el panel izquierdo del login.", "Standard iDempiere option for the left login panel."),
+			msg("SOP_CfgLeftPanelHelp"),
 			leftPanel);
 		settings.appendChild(screen);
 
-		Div brand = section(t("Marca", "Brand"), null);
+		Div brand = section(msg("SOP_CfgBrand"), null);
 		heroColor = new ColorField(store.getSysConfig(ThemeStore.HERO_COLOR, 0), ThemeStore.DEFAULT_HERO_COLOR);
 		heroColor.setDisabled(ro);
 		heroColor.setOnChange(() -> {
@@ -755,37 +717,34 @@ public class ThemeConfigForm extends ADForm {
 			refreshStyleCards();
 		});
 		setting(brand, "SOP_LOGIN_HERO_COLOR",
-			t("Color base del panel. El botón de la tarjeta de login usa el mismo color.",
-				"Base color of the panel. The login card button uses the same color."),
+			msg("SOP_CfgHeroColorHelp"),
 			heroColor);
 		String logoLarge = store.getSysConfig(ThemeStore.LOGO_LARGE, 0);
 		String heroLogoWhite = store.getSysConfig(ThemeStore.HERO_LOGO_WHITE, 0);
 		logoUrl = new Textbox(Util.isEmpty(logoLarge) ? "" : logoLarge);
-		logoUrl.setPlaceholder(t("Logo de iDempiere", "iDempiere logo"));
+		logoUrl.setPlaceholder(msg("SOP_CfgLogoPlaceholder"));
 		ZKUpdateUtil.setHflex(logoUrl, "1");
 		logoUrl.setDisabled(ro);
 		logoUrl.addEventListener(Events.ON_CHANGE, e -> refreshPreview());
 		setting(brand, "ZK_LOGO_LARGE",
-			t("Estándar de iDempiere: URL (https://...) o ruta del tema (~./...). Vacío = logo de iDempiere.",
-				"Standard iDempiere: URL (https://...) or theme path (~./...). Empty = iDempiere logo."),
+			msg("SOP_CfgLogoHelp"),
 			logoUrl);
 		logoWhite = select(new String[][] {
-			{ "", t("Automático (blanco solo con el logo de iDempiere)", "Automatic (white only with the iDempiere logo)") },
-			{ "Y", t("Sí: pintarlo de blanco", "Yes: paint it white") },
-			{ "N", t("No: en sus colores, sobre un recuadro blanco", "No: in its own colors, on a white box") } },
+			{ "", msg("SOP_CfgLogoWhiteAuto") },
+			{ "Y", msg("SOP_CfgLogoWhiteYes") },
+			{ "N", msg("SOP_CfgLogoWhiteNo") } },
 			heroLogoWhite == null ? "" : heroLogoWhite.toUpperCase());
 		logoWhite.setDisabled(ro);
 		logoWhite.addEventListener(Events.ON_SELECT, e -> refreshPreview());
 		setting(brand, "SOP_LOGIN_HERO_LOGO_WHITE",
-			t("Usar \"Sí\" solo con PNG/SVG de fondo transparente: un fondo opaco queda como un cuadrado blanco.",
-				"Use \"Yes\" only with a transparent PNG/SVG: an opaque background turns into a white square."),
+			msg("SOP_CfgLogoWhiteHelp"),
 			logoWhite);
 		settings.appendChild(brand);
 		layout.appendChild(settings);
 
 		Vlayout previewBox = new Vlayout();
 		previewBox.setSclass("sop-cfg-preview-box");
-		Label previewLabel = new Label(t("Vista previa", "Preview"));
+		Label previewLabel = new Label(msg("SOP_CfgPreview"));
 		previewLabel.setSclass("sop-cfg-label");
 		previewBox.appendChild(previewLabel);
 		preview = new Div();
@@ -810,8 +769,7 @@ public class ThemeConfigForm extends ADForm {
 		}
 		preview.appendChild(fakeCards);
 		previewBox.appendChild(preview);
-		Label previewHelp = new Label(t("Aproximada: el login real se ve en una ventana privada (incógnito) del navegador, sin cerrar esta sesión.",
-			"Approximate: open the real login in a private (incognito) browser window, without closing this session."));
+		Label previewHelp = new Label(msg("SOP_CfgPreviewHelp"));
 		previewHelp.setSclass("sop-cfg-help");
 		previewHelp.setMultiline(true);
 		previewBox.appendChild(previewHelp);
@@ -875,17 +833,17 @@ public class ThemeConfigForm extends ADForm {
 
 	private String textLabel(String key) {
 		switch (key) {
-		case "SOP_LoginHeroName": return t("Nombre junto al logo", "Name next to the logo");
-		case "SOP_LoginHeroSubtitle": return t("Línea debajo del nombre", "Line under the name");
-		case "SOP_LoginHeroBadge": return t("Etiqueta chica", "Small badge");
-		case "SOP_LoginHeroTitle": return t("Titular", "Headline");
-		case "SOP_LoginHeroText": return t("Bajada", "Lead text");
-		case "SOP_LoginHeroCard1Title": return t("Tarjeta 1: título", "Card 1: title");
-		case "SOP_LoginHeroCard1Text": return t("Tarjeta 1: texto", "Card 1: text");
-		case "SOP_LoginHeroCard2Title": return t("Tarjeta 2: título", "Card 2: title");
-		case "SOP_LoginHeroCard2Text": return t("Tarjeta 2: texto", "Card 2: text");
-		case "SOP_LoginHeroCard3Title": return t("Tarjeta 3: título", "Card 3: title");
-		case "SOP_LoginHeroCard3Text": return t("Tarjeta 3: texto", "Card 3: text");
+		case "SOP_LoginHeroName": return msg("SOP_CfgTextName");
+		case "SOP_LoginHeroSubtitle": return msg("SOP_CfgTextSubtitle");
+		case "SOP_LoginHeroBadge": return msg("SOP_CfgTextBadge");
+		case "SOP_LoginHeroTitle": return msg("SOP_CfgTextTitle");
+		case "SOP_LoginHeroText": return msg("SOP_CfgTextText");
+		case "SOP_LoginHeroCard1Title": return msg("SOP_CfgTextCard1Title");
+		case "SOP_LoginHeroCard1Text": return msg("SOP_CfgTextCard1Text");
+		case "SOP_LoginHeroCard2Title": return msg("SOP_CfgTextCard2Title");
+		case "SOP_LoginHeroCard2Text": return msg("SOP_CfgTextCard2Text");
+		case "SOP_LoginHeroCard3Title": return msg("SOP_CfgTextCard3Title");
+		case "SOP_LoginHeroCard3Text": return msg("SOP_CfgTextCard3Text");
 		default: return key;
 		}
 	}
@@ -897,13 +855,8 @@ public class ThemeConfigForm extends ADForm {
 		if (ro)
 			content.appendChild(systemOnlyBanner());
 
-		Div section = section(t("Panel de marca del login", "Login brand panel"),
-			t("Un texto por idioma del sistema; el panel usa el idioma elegido en el login y cambia con él. Vacío = texto por defecto. "
-				+ "Desmarcar \"Visible\" oculta el elemento (se guarda como \"-\"). Una tarjeta sin título ni texto no se "
-				+ "muestra. Los cambios se ven al recargar el login, sin Reinicia Cache.",
-				"One text per system language; the panel uses the language picked on the login and follows it. Empty = default text. Unticking "
-				+ "\"Visible\" hides the element (stored as \"-\"). A card with no title and no text is not shown. Changes "
-				+ "show when the login page is reloaded, no cache reset needed."));
+		Div section = section(msg("SOP_CfgTexts"),
+			msg("SOP_CfgTextsIntro"));
 
 		languages = store.getLanguages();
 		Map<String, Map<String, String>> stored = store.getHeroTexts(languages);
@@ -913,10 +866,10 @@ public class ThemeConfigForm extends ADForm {
 		grid.setStyle("--sop-cfg-text-cols: " + languages.size() + ";");
 		Div head = new Div();
 		head.setSclass("sop-cfg-texts-row sop-cfg-texts-head");
-		head.appendChild(new Label(t("Elemento", "Element")));
+		head.appendChild(new Label(msg("SOP_CfgTextsElement")));
 		for (String name : languages.values())
 			head.appendChild(new Label(name));
-		head.appendChild(new Label(t("Visible", "Visible")));
+		head.appendChild(new Label(msg("SOP_CfgVisible")));
 		grid.appendChild(head);
 
 		for (String[] h : ThemeStore.HERO_TEXTS) {
@@ -969,7 +922,7 @@ public class ThemeConfigForm extends ADForm {
 		section.appendChild(grid);
 
 		if (!ro) {
-			Button defaults = ButtonFactory.createButton(t("Volver a los textos por defecto", "Back to the default texts"), null, null);
+			Button defaults = ButtonFactory.createButton(msg("SOP_CfgTextsDefaults"), null, null);
 			defaults.addEventListener(Events.ON_CLICK, e -> {
 				for (String key : textFields.keySet()) {
 					textVisible.get(key).setChecked(true);
@@ -993,31 +946,26 @@ public class ThemeConfigForm extends ADForm {
 	private Component buildDashboard() {
 		Vlayout content = new Vlayout();
 		content.setSclass("sop-cfg-content");
-		Div section = section(t("Gadgets del plugin", "Plugin gadgets"),
-			t("Dados de alta en Dashboard Content para todos los usuarios de esta empresa. Cada usuario los puede mover o "
-				+ "cerrar desde su dashboard. Aparecen al volver a iniciar sesión.",
-				"Registered in Dashboard Content for every user of this tenant. Each user can move or close them from "
-				+ "their dashboard. They show on the next login."));
+		Div section = section(msg("SOP_CfgGadgets"),
+			msg("SOP_CfgGadgetsIntro"));
 		String[][] descriptions = {
-			{ t("Pedidos de venta de hoy, facturado del mes, pedidos por entregar y actividades pendientes.",
-				"Today's sales orders, invoiced this month, orders to deliver and pending activities.") },
-			{ t("Últimos documentos sin completar. Un clic abre el documento.",
-				"Latest documents not completed yet. A click opens the document.") },
-			{ t("Las metas de Performance como barras de progreso.", "Performance goals as progress bars.") },
+			{ msg("SOP_CfgGadgetKpiHelp") },
+			{ msg("SOP_CfgGadgetPendingHelp") },
+			{ msg("SOP_CfgGadgetPerformanceHelp") },
 		};
 		for (int i = 0; i < ThemeStore.GADGETS.length; i++) {
 			Object[] g = ThemeStore.GADGETS[i];
 			int state = store.getGadgetState((String) g[0]);
 			Checkbox check = new Checkbox();
-			check.setLabel(t("Activo", "Active"));
+			check.setLabel(Msg.translate(ctx, "IsActive"));
 			check.setChecked(state > 0);
 			if (state == 2) {
 				check.setDisabled(true);
-				check.setTooltiptext(t("Dado de alta en System para todas las empresas", "Registered in System for every tenant"));
+				check.setTooltiptext(msg("SOP_CfgGadgetInSystemTip"));
 			}
 			gadgetChecks.add(check);
-			setting(section, (String) (es ? g[1] : g[2]),
-				descriptions[i][0] + "  (" + g[0] + ")" + (state == 2 ? t("  ·  dado de alta en System", "  ·  registered in System") : ""),
+			setting(section, ThemeStore.gadgetName(g, Env.getAD_Language(ctx)),
+				descriptions[i][0] + "  (" + g[0] + ")" + (state == 2 ? "  ·  " + msg("SOP_CfgGadgetInSystem") : ""),
 				check);
 		}
 		content.appendChild(section);
@@ -1032,8 +980,7 @@ public class ThemeConfigForm extends ADForm {
 		boolean system = store.isSystem();
 		if (system) {
 			if (!accentField.isValid() || !heroColor.isValid()) {
-				Dialog.error(getWindowNo(), "Error", t("Los colores van en hexadecimal: #RGB o #RRGGBB.",
-					"Colors go in hex: #RGB or #RRGGBB."));
+				Dialog.error(getWindowNo(), "Error", msg("SOP_CfgInvalidColor"));
 				return;
 			}
 		}
@@ -1055,7 +1002,7 @@ public class ThemeConfigForm extends ADForm {
 				if (!selected(leftPanel).equals(store.getEffectiveSysConfig(ThemeStore.LOGIN_LEFT_PANEL, "Y")))
 					store.setSysConfig(ThemeStore.LOGIN_LEFT_PANEL, selected(leftPanel),
 						"Login left panel: Y shown, H collapsed, I hidden", MSysConfig.CONFIGURATIONLEVEL_System, trxName);
-				store.setModernLogin(modernLogin.isChecked(), t("Login moderno", "Modern login"), trxName);
+				store.setModernLogin(modernLogin.isChecked(), msg("SOP_CfgModernLoginName"), trxName);
 
 				String base = Language.getBaseAD_Language();
 				for (String[] h : ThemeStore.HERO_TEXTS) {
@@ -1084,7 +1031,7 @@ public class ThemeConfigForm extends ADForm {
 
 			for (ThemeScope s : scopes)
 				if (s.changed)
-					store.saveThemeScope(s, t("Modo oscuro", "Dark mode"), trxName);
+					store.saveThemeScope(s, msg("SOP_CfgDarkMode"), trxName);
 
 			for (int i = 0; i < ThemeStore.GADGETS.length; i++) {
 				Checkbox check = gadgetChecks.get(i);
@@ -1105,9 +1052,8 @@ public class ThemeConfigForm extends ADForm {
 		}
 		ThemeStore.resetCaches();
 		build();
-		status.setValue(t("Guardado. Color de acento: al recargar el navegador (Ctrl+Shift+R). Modo oscuro y gadgets: al volver a iniciar sesión.",
-			"Saved. Accent color: after a browser reload (Ctrl+Shift+R). Dark mode and gadgets: on the next login."));
-		Clients.showNotification(t("Configuración guardada", "Configuration saved"), "info", status, "top_right", 2500);
+		status.setValue(msg("SOP_CfgSaved"));
+		Clients.showNotification(msg("SOP_CfgSavedNotification"), "info", status, "top_right", 2500);
 	}
 
 	/* ================================================================== */

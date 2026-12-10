@@ -165,7 +165,7 @@ public class ThemeConfigForm extends ADForm {
 		Label title = new Label(t("Configuración del tema", "Theme Configuration"));
 		title.setSclass("sop-cfg-title");
 		header.appendChild(title);
-		String client = DB.getSQLValueStringEx(null, "SELECT Name FROM AD_Client WHERE AD_Client_ID=?", store.getClientId());
+		String client = DB.getSQLValueStringEx(null, "SELECT Name FROM AD_Client WHERE AD_Client_ID=?", store.getAD_Client_ID());
 		Label subtitle = new Label(t("Empresa: ", "Tenant: ") + client
 			+ (store.isSystem() ? "" : t("  ·  Lo que es de System se muestra en solo lectura",
 				"  ·  System settings are shown read-only")));
@@ -530,8 +530,8 @@ public class ThemeConfigForm extends ADForm {
 
 		scopeUserBox = new Div();
 		try {
-			int columnId = MColumn.getColumn_ID("AD_UserDef_Theme", "AD_User_ID");
-			MLookup lookup = MLookupFactory.get(Env.getCtx(), getWindowNo(), 0, columnId, DisplayType.Search);
+			int AD_Column_ID = MColumn.getColumn_ID("AD_UserDef_Theme", "AD_User_ID");
+			MLookup lookup = MLookupFactory.get(Env.getCtx(), getWindowNo(), 0, AD_Column_ID, DisplayType.Search);
 			scopeUser = new WSearchEditor("AD_User_ID", false, false, true, lookup);
 			scopeUserBox.appendChild(scopeUser.getComponent());
 		} catch (Exception e) {
@@ -564,7 +564,7 @@ public class ThemeConfigForm extends ADForm {
 		ResultSet rs = null;
 		try {
 			pstmt = DB.prepareStatement(sql, null);
-			pstmt.setInt(1, store.getClientId());
+			pstmt.setInt(1, store.getAD_Client_ID());
 			rs = pstmt.executeQuery();
 			while (rs.next())
 				list.appendItem(rs.getString(2), String.valueOf(rs.getInt(1)));
@@ -585,12 +585,12 @@ public class ThemeConfigForm extends ADForm {
 
 	private String describeScope(ThemeScope s) {
 		StringBuilder sb = new StringBuilder();
-		if (s.userId > 0)
-			sb.append(t("Usuario: ", "User: ")).append(MUser.get(Env.getCtx(), s.userId).getName());
-		if (s.roleId > 0) {
+		if (s.AD_User_ID > 0)
+			sb.append(t("Usuario: ", "User: ")).append(MUser.get(Env.getCtx(), s.AD_User_ID).getName());
+		if (s.AD_Role_ID > 0) {
 			if (sb.length() > 0)
 				sb.append(" · ");
-			sb.append(t("Rol: ", "Role: ")).append(MRole.get(Env.getCtx(), s.roleId).getName());
+			sb.append(t("Rol: ", "Role: ")).append(MRole.get(Env.getCtx(), s.AD_Role_ID).getName());
 		}
 		if (sb.length() == 0)
 			sb.append(t("Todos", "Everyone"));
@@ -609,12 +609,12 @@ public class ThemeConfigForm extends ADForm {
 			Div who = new Div();
 			who.setSclass("sop-cfg-scope-who");
 			who.appendChild(new Label(describeScope(s)));
-			String org = s.orgId == 0 ? t("todas las organizaciones", "every organization")
-				: MOrg.get(Env.getCtx(), s.orgId).getName();
+			String org = s.AD_Org_ID == 0 ? t("todas las organizaciones", "every organization")
+				: MOrg.get(Env.getCtx(), s.AD_Org_ID).getName();
 			Label note = new Label(org
 				+ (s.details > 0 ? t(" · también tiene otras personalizaciones (p. ej. el login)", " · also has other customizations (e.g. the login)") : "")
 				+ (s.isOtherStylesheet() ? t(" · usa otra hoja de estilo: ", " · uses another stylesheet: ") + s.stylesheet : "")
-				+ (s.id == 0 ? t(" · nueva, sin guardar", " · new, not saved") : ""));
+				+ (s.AD_UserDef_Theme_ID == 0 ? t(" · nueva, sin guardar", " · new, not saved") : ""));
 			note.setSclass("sop-cfg-help");
 			who.appendChild(note);
 			row.appendChild(who);
@@ -640,7 +640,7 @@ public class ThemeConfigForm extends ADForm {
 					"Remove dark mode (the record is kept for its other customizations)")
 				: t("Quitar la fila", "Remove the row"));
 			remove.addEventListener(Events.ON_CLICK, e -> {
-				if (s.id == 0)
+				if (s.AD_UserDef_Theme_ID == 0)
 					scopes.remove(s);
 				else {
 					s.removed = true;
@@ -663,8 +663,8 @@ public class ThemeConfigForm extends ADForm {
 		ThemeScope s = new ThemeScope();
 		String type = selected(scopeType);
 		if ("R".equals(type)) {
-			s.roleId = Integer.parseInt(selected(scopeRole).isEmpty() ? "0" : selected(scopeRole));
-			if (s.roleId <= 0)
+			s.AD_Role_ID = Integer.parseInt(selected(scopeRole).isEmpty() ? "0" : selected(scopeRole));
+			if (s.AD_Role_ID <= 0)
 				return;
 		} else if ("U".equals(type)) {
 			Object value = scopeUser == null ? null : scopeUser.getValue();
@@ -672,9 +672,9 @@ public class ThemeConfigForm extends ADForm {
 				Clients.showNotification(t("Elegir un usuario", "Pick a user"), "warning", scopeUserBox, "end_center", 2500);
 				return;
 			}
-			s.userId = ((Number) value).intValue();
+			s.AD_User_ID = ((Number) value).intValue();
 		}
-		s.orgId = Integer.parseInt(selected(scopeOrg).isEmpty() ? "0" : selected(scopeOrg));
+		s.AD_Org_ID = Integer.parseInt(selected(scopeOrg).isEmpty() ? "0" : selected(scopeOrg));
 		s.dark = true;
 		s.changed = true;
 		for (ThemeScope other : scopes) {

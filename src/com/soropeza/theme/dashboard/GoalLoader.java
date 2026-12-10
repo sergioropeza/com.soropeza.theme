@@ -77,11 +77,11 @@ public final class GoalLoader {
 	}
 
 	/** Recalculate the given goals in a background thread with a copy of the session context */
-	private static void refresh(Properties ctx, List<Integer> goalIds) {
+	private static void refresh(Properties ctx, List<Integer> PA_Goal_IDs) {
 		final List<Integer> todo = new ArrayList<Integer>();
-		for (Integer id : goalIds) {
-			if (running.add(id))
-				todo.add(id);
+		for (Integer PA_Goal_ID : PA_Goal_IDs) {
+			if (running.add(PA_Goal_ID))
+				todo.add(PA_Goal_ID);
 		}
 		if (todo.isEmpty())
 			return;
@@ -91,20 +91,20 @@ public final class GoalLoader {
 			Adempiere.getThreadPoolExecutor().submit(() -> {
 				try {
 					ServerContext.setCurrentInstance(threadCtx);
-					for (Integer id : todo) {
+					for (Integer PA_Goal_ID : todo) {
 						try {
-							MGoal goal = new MGoal(threadCtx, id, null);
+							MGoal goal = new MGoal(threadCtx, PA_Goal_ID, null);
 							// recheck: another session may have refreshed it meanwhile
 							goal.updateGoal(false);
 						} catch (Exception e) {
-							log.log(Level.WARNING, "PA_Goal_ID=" + id, e);
+							log.log(Level.WARNING, "PA_Goal_ID=" + PA_Goal_ID, e);
 						} finally {
-							running.remove(id);
+							running.remove(PA_Goal_ID);
 						}
 					}
 				} finally {
-					for (Integer id : todo)
-						running.remove(id);
+					for (Integer PA_Goal_ID : todo)
+						running.remove(PA_Goal_ID);
 					ServerContext.dispose();
 				}
 			});

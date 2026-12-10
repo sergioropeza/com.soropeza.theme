@@ -90,20 +90,20 @@ public class ThemeStore {
 	};
 
 	private final Properties ctx;
-	private final int clientId;
+	private final int AD_Client_ID;
 
 	public ThemeStore(Properties ctx) {
 		this.ctx = ctx;
-		this.clientId = Env.getAD_Client_ID(ctx);
+		this.AD_Client_ID = Env.getAD_Client_ID(ctx);
 	}
 
-	public int getClientId() {
-		return clientId;
+	public int getAD_Client_ID() {
+		return AD_Client_ID;
 	}
 
 	/** Settings of the System tenant can only be changed while logged in to it */
 	public boolean isSystem() {
-		return clientId == 0;
+		return AD_Client_ID == 0;
 	}
 
 	public static boolean isHexColor(String value) {
@@ -112,7 +112,7 @@ public class ThemeStore {
 
 	/** Entity type for new records: the plugin's own when its 2Pack is installed */
 	private String entityType() {
-		if (clientId != 0)
+		if (AD_Client_ID != 0)
 			return "U";
 		int n = DB.getSQLValueEx(null, "SELECT COUNT(*) FROM AD_EntityType WHERE EntityType='SOP'");
 		return n > 0 ? "SOP" : "U";
@@ -127,20 +127,20 @@ public class ThemeStore {
 	 * Read straight from the table: the MSysConfig cache can be older than the last save.
 	 */
 	public String getSysConfig(String name) {
-		return getSysConfig(name, clientId);
+		return getSysConfig(name, AD_Client_ID);
 	}
 
-	public String getSysConfig(String name, int adClientId) {
+	public String getSysConfig(String name, int AD_Client_ID) {
 		String value = DB.getSQLValueStringEx(null,
 			"SELECT Value FROM AD_SysConfig WHERE Name=? AND AD_Client_ID=? AND AD_Org_ID=0 AND IsActive='Y'",
-			name, adClientId);
+			name, AD_Client_ID);
 		return value == null ? null : value.trim();
 	}
 
 	/** @return the tenant value, else the System one, else the default */
 	public String getEffectiveSysConfig(String name, String defaultValue) {
 		String value = getSysConfig(name);
-		if (Util.isEmpty(value) && clientId != 0)
+		if (Util.isEmpty(value) && AD_Client_ID != 0)
 			value = getSysConfig(name, 0);
 		return Util.isEmpty(value) ? defaultValue : value;
 	}
@@ -151,7 +151,7 @@ public class ThemeStore {
 	 */
 	public void setSysConfig(String name, String value, String description, String configurationLevel, String trxName) {
 		MSysConfig cfg = new Query(ctx, MSysConfig.Table_Name, "Name=? AND AD_Client_ID=? AND AD_Org_ID=0", trxName)
-			.setParameters(name, clientId)
+			.setParameters(name, AD_Client_ID)
 			.first();
 		value = value == null ? "" : value.trim();
 		// an inactive record counts as missing: never touch a record whose value is not changing
@@ -275,20 +275,20 @@ public class ThemeStore {
 			msg.saveEx();
 		}
 		Timestamp now = new Timestamp(System.currentTimeMillis());
-		int userId = Env.getAD_User_ID(ctx);
+		int AD_User_ID = Env.getAD_User_ID(ctx);
 		for (Map.Entry<String, String> e : byLanguage.entrySet()) {
 			if (e.getKey().equals(base))
 				continue;
 			// only the rows whose text changed: an untouched copy of the base text stays IsTranslated=N
 			int n = DB.executeUpdateEx("UPDATE AD_Message_Trl SET MsgText=?, IsTranslated='Y', IsActive='Y', Updated=?, UpdatedBy=?"
 				+ " WHERE AD_Message_ID=? AND AD_Language=? AND (MsgText<>? OR IsActive='N')",
-				new Object[] { e.getValue(), now, userId, msg.getAD_Message_ID(), e.getKey(), e.getValue() }, trxName);
+				new Object[] { e.getValue(), now, AD_User_ID, msg.getAD_Message_ID(), e.getKey(), e.getValue() }, trxName);
 			if (n == 0 && DB.getSQLValueEx(trxName, "SELECT COUNT(*) FROM AD_Message_Trl WHERE AD_Message_ID=? AND AD_Language=?",
 					msg.getAD_Message_ID(), e.getKey()) == 0) {
 				DB.executeUpdateEx("INSERT INTO AD_Message_Trl (AD_Message_ID, AD_Language, AD_Client_ID, AD_Org_ID, IsActive,"
 					+ " Created, CreatedBy, Updated, UpdatedBy, MsgText, IsTranslated, AD_Message_Trl_UU)"
 					+ " VALUES (?,?,0,0,'Y',?,?,?,?,?,'Y',?)",
-					new Object[] { msg.getAD_Message_ID(), e.getKey(), now, userId, now, userId, e.getValue(),
+					new Object[] { msg.getAD_Message_ID(), e.getKey(), now, AD_User_ID, now, AD_User_ID, e.getValue(),
 						java.util.UUID.randomUUID().toString() }, trxName);
 			}
 		}
@@ -300,12 +300,12 @@ public class ThemeStore {
 
 	/** One AD_UserDef_Theme record of the current tenant, or a new one */
 	public static class ThemeScope {
-		public int id;
-		public int orgId;
+		public int AD_UserDef_Theme_ID;
+		public int AD_Org_ID;
 		/** 0 = any */
-		public int roleId;
+		public int AD_Role_ID;
 		/** 0 = any */
-		public int userId;
+		public int AD_User_ID;
 		public String stylesheet;
 		public int details;
 		public boolean dark;
@@ -318,7 +318,7 @@ public class ThemeStore {
 		}
 
 		public boolean sameScope(ThemeScope other) {
-			return orgId == other.orgId && roleId == other.roleId && userId == other.userId;
+			return AD_Org_ID == other.AD_Org_ID && AD_Role_ID == other.AD_Role_ID && AD_User_ID == other.AD_User_ID;
 		}
 	}
 
@@ -331,15 +331,15 @@ public class ThemeStore {
 				+ " t.Stylesheet, (SELECT COUNT(*) FROM AD_UserDef_Theme_Detail d WHERE d.AD_UserDef_Theme_ID=t.AD_UserDef_Theme_ID AND d.IsActive='Y')"
 				+ " FROM AD_UserDef_Theme t WHERE t.AD_Client_ID=? AND t.Theme=? AND t.IsActive='Y'"
 				+ " ORDER BY COALESCE(t.AD_User_ID,0), COALESCE(t.AD_Role_ID,0), t.AD_Org_ID", null);
-			pstmt.setInt(1, clientId);
+			pstmt.setInt(1, AD_Client_ID);
 			pstmt.setString(2, THEME);
 			rs = pstmt.executeQuery();
 			while (rs.next()) {
 				ThemeScope s = new ThemeScope();
-				s.id = rs.getInt(1);
-				s.orgId = rs.getInt(2);
-				s.roleId = rs.getInt(3);
-				s.userId = rs.getInt(4);
+				s.AD_UserDef_Theme_ID = rs.getInt(1);
+				s.AD_Org_ID = rs.getInt(2);
+				s.AD_Role_ID = rs.getInt(3);
+				s.AD_User_ID = rs.getInt(4);
 				s.stylesheet = rs.getString(5);
 				s.details = rs.getInt(6);
 				s.dark = DARK_STYLESHEET.equals(s.stylesheet);
@@ -356,15 +356,15 @@ public class ThemeStore {
 	/** Apply the dark mode choice of one scope */
 	public void saveThemeScope(ThemeScope scope, String name, String trxName) {
 		// read the record again: setModernLogin may have deleted it or changed its details in this same save
-		MUserDefTheme theme = scope.id > 0
-			? new Query(ctx, MUserDefTheme.Table_Name, "AD_UserDef_Theme_ID=?", trxName).setParameters(scope.id).first()
+		MUserDefTheme theme = scope.AD_UserDef_Theme_ID > 0
+			? new Query(ctx, MUserDefTheme.Table_Name, "AD_UserDef_Theme_ID=?", trxName).setParameters(scope.AD_UserDef_Theme_ID).first()
 			: null;
 		boolean wantDark = scope.dark && !scope.removed;
 		if (theme == null && wantDark) {
 			// an inactive record with the same scope is not listed, but the unique index still sees it: reuse it
 			theme = new Query(ctx, MUserDefTheme.Table_Name, "AD_Client_ID=? AND Theme=? AND AD_Org_ID=?"
 				+ " AND COALESCE(AD_Role_ID,0)=? AND COALESCE(AD_User_ID,0)=?", trxName)
-				.setParameters(clientId, THEME, scope.orgId, scope.roleId, scope.userId)
+				.setParameters(AD_Client_ID, THEME, scope.AD_Org_ID, scope.AD_Role_ID, scope.AD_User_ID)
 				.first();
 			if (theme != null && !theme.isActive()) {
 				theme.setIsActive(true);
@@ -377,11 +377,11 @@ public class ThemeStore {
 			if (!wantDark)
 				return;
 			theme = new MUserDefTheme(ctx, 0, trxName);
-			theme.setAD_Org_ID(scope.orgId);
-			if (scope.roleId > 0)
-				theme.setAD_Role_ID(scope.roleId);
-			if (scope.userId > 0)
-				theme.setAD_User_ID(scope.userId);
+			theme.setAD_Org_ID(scope.AD_Org_ID);
+			if (scope.AD_Role_ID > 0)
+				theme.setAD_Role_ID(scope.AD_Role_ID);
+			if (scope.AD_User_ID > 0)
+				theme.setAD_User_ID(scope.AD_User_ID);
 			theme.setTheme(THEME);
 			theme.setName(name);
 		}
@@ -478,12 +478,12 @@ public class ThemeStore {
 	 * an empty user or role is NULL or 0; 0 is the column default, so records made in the window have it.
 	 */
 	public int getGadgetState(String zul) {
-		int id = DB.getSQLValueEx(null, "SELECT MAX(AD_Client_ID)+1 FROM PA_DashboardContent"
+		int owner = DB.getSQLValueEx(null, "SELECT MAX(AD_Client_ID)+1 FROM PA_DashboardContent"
 			+ " WHERE ZulFilePath=? AND AD_Client_ID IN (0,?) AND IsActive='Y' AND " + FOR_EVERYONE,
-			zul, clientId);
-		if (id <= 0)
+			zul, AD_Client_ID);
+		if (owner <= 0)
 			return 0;
-		return id - 1 == clientId ? 1 : 2;
+		return owner - 1 == AD_Client_ID ? 1 : 2;
 	}
 
 	/**
@@ -495,7 +495,7 @@ public class ThemeStore {
 		String zul = (String) gadget[0];
 		MDashboardContent content = new Query(ctx, MDashboardContent.Table_Name,
 			"ZulFilePath=? AND AD_Client_ID=? AND " + FOR_EVERYONE, trxName)
-			.setParameters(zul, clientId)
+			.setParameters(zul, AD_Client_ID)
 			.setOrderBy("IsActive DESC, PA_DashboardContent_ID")
 			.first();
 		if (content == null) {
@@ -528,18 +528,18 @@ public class ThemeStore {
 		List<String> languages = new ArrayList<String>(getLanguages().keySet());
 		languages.remove(Language.getBaseAD_Language());
 		Timestamp now = new Timestamp(System.currentTimeMillis());
-		int userId = Env.getAD_User_ID(ctx);
+		int AD_User_ID = Env.getAD_User_ID(ctx);
 		for (String language : languages) {
 			String name = gadgetName(gadget, language);
 			int n = DB.executeUpdateEx("UPDATE PA_DashboardContent_Trl SET Name=?, IsTranslated='Y', Updated=?, UpdatedBy=?"
 				+ " WHERE PA_DashboardContent_ID=? AND AD_Language=?",
-				new Object[] { name, now, userId, content.getPA_DashboardContent_ID(), language }, trxName);
+				new Object[] { name, now, AD_User_ID, content.getPA_DashboardContent_ID(), language }, trxName);
 			if (n == 0) {
 				DB.executeUpdateEx("INSERT INTO PA_DashboardContent_Trl (PA_DashboardContent_ID, AD_Language, AD_Client_ID,"
 					+ " AD_Org_ID, IsActive, Created, CreatedBy, Updated, UpdatedBy, Name, IsTranslated, PA_DashboardContent_Trl_UU)"
 					+ " VALUES (?,?,?,0,'Y',?,?,?,?,?,'Y',?)",
-					new Object[] { content.getPA_DashboardContent_ID(), language, content.getAD_Client_ID(), now, userId,
-						now, userId, name, java.util.UUID.randomUUID().toString() }, trxName);
+					new Object[] { content.getPA_DashboardContent_ID(), language, content.getAD_Client_ID(), now, AD_User_ID,
+						now, AD_User_ID, name, java.util.UUID.randomUUID().toString() }, trxName);
 			}
 		}
 	}

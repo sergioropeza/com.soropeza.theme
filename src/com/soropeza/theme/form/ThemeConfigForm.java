@@ -524,7 +524,8 @@ public class ThemeConfigForm extends ADForm {
 		scopeRole = new Listbox();
 		scopeRole.setMold("select");
 		// role 0 (System Administrator) can't be targeted: the best match treats it as "any role"
-		fillList(scopeRole, "SELECT AD_Role_ID, Name FROM AD_Role WHERE AD_Client_ID=? AND IsActive='Y' AND AD_Role_ID>0 ORDER BY Name", null);
+		fillList(scopeRole, MRole.Table_Name,
+			"SELECT AD_Role_ID, Name FROM AD_Role WHERE AD_Client_ID=? AND IsActive='Y' AND AD_Role_ID>0 ORDER BY Name", null);
 		scopeRoleBox.appendChild(scopeRole);
 		boolean hasRoles = scopeRole.getItemCount() > 0;
 		scopeType = select(hasRoles
@@ -549,7 +550,8 @@ public class ThemeConfigForm extends ADForm {
 		add.appendChild(orgLabel);
 		scopeOrg = new Listbox();
 		scopeOrg.setMold("select");
-		fillList(scopeOrg, "SELECT AD_Org_ID, Name FROM AD_Org WHERE AD_Client_ID=? AND IsActive='Y' AND IsSummary='N' AND AD_Org_ID>0 ORDER BY Name", "*");
+		fillList(scopeOrg, MOrg.Table_Name,
+			"SELECT AD_Org_ID, Name FROM AD_Org WHERE AD_Client_ID=? AND IsActive='Y' AND IsSummary='N' AND AD_Org_ID>0 ORDER BY Name", "*");
 		add.appendChild(scopeOrg);
 
 		Button addButton = new Button();
@@ -563,9 +565,17 @@ public class ThemeConfigForm extends ADForm {
 		return content;
 	}
 
-	private void fillList(Listbox list, String sql, String allLabel) {
+	/**
+	 * Fill a select list with the records of the tenant that the role can see.
+	 * @param list      list to fill
+	 * @param tableName table of the query, for the role access filter
+	 * @param sql       SELECT of the ID and the name, with the AD_Client_ID as its only parameter
+	 * @param allLabel  label of a first "0" item, or null for none
+	 */
+	private void fillList(Listbox list, String tableName, String sql, String allLabel) {
 		if (allLabel != null)
 			list.appendItem(allLabel, "0");
+		sql = MRole.getDefault().addAccessSQL(sql, tableName, MRole.SQL_NOTQUALIFIED, MRole.SQL_RO);
 		PreparedStatement pstmt = null;
 		ResultSet rs = null;
 		try {

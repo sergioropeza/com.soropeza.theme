@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.logging.Level;
 
+import org.adempiere.webui.LayoutUtils;
 import org.adempiere.webui.component.Button;
 import org.adempiere.webui.component.Checkbox;
 import org.adempiere.webui.component.Label;
@@ -28,8 +29,10 @@ import org.adempiere.webui.component.Tabpanels;
 import org.adempiere.webui.component.Tabs;
 import org.adempiere.webui.component.Textbox;
 import org.adempiere.webui.editor.WSearchEditor;
+import org.adempiere.webui.factory.ButtonFactory;
 import org.adempiere.webui.panel.ADForm;
 import org.adempiere.webui.theme.ThemeManager;
+import org.adempiere.webui.util.ZKUpdateUtil;
 import org.adempiere.webui.window.Dialog;
 import org.compiere.model.MClient;
 import org.compiere.model.MColumn;
@@ -142,8 +145,8 @@ public class ThemeConfigForm extends ADForm {
 		es = Env.getAD_Language(ctx).startsWith("es");
 		store = new ThemeStore(ctx);
 		setSclass("sop-cfg");
-		setHeight("100%");
-		setWidth("100%");
+		ZKUpdateUtil.setHeight(this, "100%");
+		ZKUpdateUtil.setWidth(this, "100%");
 		build();
 	}
 
@@ -186,7 +189,7 @@ public class ThemeConfigForm extends ADForm {
 
 		Tabbox tabbox = new Tabbox();
 		tabbox.setSclass("sop-cfg-tabbox");
-		tabbox.setVflex("1");
+		ZKUpdateUtil.setVflex(tabbox, "1");
 		Tabs tabs = new Tabs();
 		Tabpanels panels = new Tabpanels();
 		tabbox.appendChild(tabs);
@@ -203,15 +206,13 @@ public class ThemeConfigForm extends ADForm {
 		status = new Label();
 		status.setSclass("sop-cfg-status");
 		footer.appendChild(status);
-		Button reload = new Button();
-		reload.setLabel(t("Recargar", "Reload"));
-		reload.setSclass("sop-cfg-secondary");
-		reload.setTooltiptext(t("Descartar los cambios sin guardar", "Discard unsaved changes"));
+		Button reload = ButtonFactory.createButton(t("Recargar", "Reload"), null,
+			t("Descartar los cambios sin guardar", "Discard unsaved changes"));
+		LayoutUtils.addSclass("sop-cfg-secondary", reload);
 		reload.addEventListener(Events.ON_CLICK, e -> build());
 		footer.appendChild(reload);
-		Button save = new Button();
-		save.setLabel(t("Guardar", "Save"));
-		save.setSclass("sop-cfg-save");
+		Button save = ButtonFactory.createButton(t("Guardar", "Save"), null, null);
+		LayoutUtils.addSclass("sop-cfg-save", save);
 		save.addEventListener(Events.ON_CLICK, e -> save());
 		footer.appendChild(save);
 		root.appendChild(footer);
@@ -554,8 +555,7 @@ public class ThemeConfigForm extends ADForm {
 			"SELECT AD_Org_ID, Name FROM AD_Org WHERE AD_Client_ID=? AND IsActive='Y' AND IsSummary='N' AND AD_Org_ID>0 ORDER BY Name", "*");
 		add.appendChild(scopeOrg);
 
-		Button addButton = new Button();
-		addButton.setLabel(t("Agregar con modo oscuro", "Add with dark mode"));
+		Button addButton = ButtonFactory.createButton(t("Agregar con modo oscuro", "Add with dark mode"), null, null);
 		addButton.addEventListener(Events.ON_CLICK, e -> addScope());
 		add.appendChild(addButton);
 		scopeType.addEventListener(Events.ON_SELECT, e -> refreshScopeType());
@@ -758,7 +758,7 @@ public class ThemeConfigForm extends ADForm {
 		String heroLogoWhite = store.getSysConfig(ThemeStore.HERO_LOGO_WHITE, 0);
 		logoUrl = new Textbox(Util.isEmpty(logoLarge) ? "" : logoLarge);
 		logoUrl.setPlaceholder(t("Logo de iDempiere", "iDempiere logo"));
-		logoUrl.setHflex("1");
+		ZKUpdateUtil.setHflex(logoUrl, "1");
 		logoUrl.setDisabled(ro);
 		logoUrl.addEventListener(Events.ON_CHANGE, e -> refreshPreview());
 		setting(brand, "ZK_LOGO_LARGE",
@@ -938,7 +938,7 @@ public class ThemeConfigForm extends ADForm {
 					value = "";
 				Textbox box = new Textbox(value);
 				box.setPlaceholder(def);
-				box.setHflex("1");
+				ZKUpdateUtil.setHflex(box, "1");
 				if (key.endsWith("Text")) {
 					box.setMultiline(true);
 					box.setRows(2);
@@ -965,8 +965,7 @@ public class ThemeConfigForm extends ADForm {
 		section.appendChild(grid);
 
 		if (!ro) {
-			Button defaults = new Button();
-			defaults.setLabel(t("Volver a los textos por defecto", "Back to the default texts"));
+			Button defaults = ButtonFactory.createButton(t("Volver a los textos por defecto", "Back to the default texts"), null, null);
 			defaults.addEventListener(Events.ON_CLICK, e -> {
 				for (String key : textFields.keySet()) {
 					textVisible.get(key).setChecked(true);

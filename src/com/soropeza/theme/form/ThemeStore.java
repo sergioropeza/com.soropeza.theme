@@ -10,6 +10,7 @@ package com.soropeza.theme.form;
 import java.math.BigDecimal;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -19,6 +20,7 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.regex.Pattern;
 
+import org.adempiere.exceptions.DBException;
 import org.compiere.Adempiere;
 import org.compiere.model.MDashboardContent;
 import org.compiere.model.MMessage;
@@ -189,17 +191,18 @@ public class ThemeStore {
 		Map<String, String> languages = new LinkedHashMap<String, String>();
 		String base = Language.getBaseAD_Language();
 		languages.put(base, Language.getLanguage(base).getName());
+		String sql = "SELECT AD_Language, Name FROM AD_Language"
+			+ " WHERE IsSystemLanguage='Y' AND IsActive='Y' AND AD_Language<>? ORDER BY Name";
 		PreparedStatement pstmt = null;
 		ResultSet rs = null;
 		try {
-			pstmt = DB.prepareStatement("SELECT AD_Language, Name FROM AD_Language"
-				+ " WHERE IsSystemLanguage='Y' AND IsActive='Y' AND AD_Language<>? ORDER BY Name", null);
+			pstmt = DB.prepareStatement(sql, null);
 			pstmt.setString(1, base);
 			rs = pstmt.executeQuery();
 			while (rs.next())
 				languages.put(rs.getString(1), rs.getString(2));
-		} catch (Exception e) {
-			throw new RuntimeException(e);
+		} catch (SQLException e) {
+			throw new DBException(e, sql);
 		} finally {
 			DB.close(rs, pstmt);
 		}
@@ -217,12 +220,13 @@ public class ThemeStore {
 	public Map<String, Map<String, String>> getHeroTexts(Map<String, String> languages) {
 		Map<String, Map<String, String>> texts = new HashMap<String, Map<String, String>>();
 		String base = Language.getBaseAD_Language();
+		String sql = "SELECT m.Value, m.MsgText, t.AD_Language, t.MsgText FROM AD_Message m"
+			+ " LEFT JOIN AD_Message_Trl t ON (t.AD_Message_ID=m.AD_Message_ID AND t.IsActive='Y')"
+			+ " WHERE m.Value LIKE 'SOP_LoginHero%' AND m.IsActive='Y'";
 		PreparedStatement pstmt = null;
 		ResultSet rs = null;
 		try {
-			pstmt = DB.prepareStatement("SELECT m.Value, m.MsgText, t.AD_Language, t.MsgText FROM AD_Message m"
-				+ " LEFT JOIN AD_Message_Trl t ON (t.AD_Message_ID=m.AD_Message_ID AND t.IsActive='Y')"
-				+ " WHERE m.Value LIKE 'SOP_LoginHero%' AND m.IsActive='Y'", null);
+			pstmt = DB.prepareStatement(sql, null);
 			rs = pstmt.executeQuery();
 			while (rs.next()) {
 				Map<String, String> byLanguage = texts.get(rs.getString(1));
@@ -236,8 +240,8 @@ public class ThemeStore {
 				if (language != null && !language.equals(base) && languages.containsKey(language))
 					byLanguage.put(language, rs.getString(4));
 			}
-		} catch (Exception e) {
-			throw new RuntimeException(e);
+		} catch (SQLException e) {
+			throw new DBException(e, sql);
 		} finally {
 			DB.close(rs, pstmt);
 		}
@@ -324,13 +328,14 @@ public class ThemeStore {
 
 	public List<ThemeScope> getThemeScopes() {
 		List<ThemeScope> list = new ArrayList<ThemeScope>();
+		String sql = "SELECT t.AD_UserDef_Theme_ID, t.AD_Org_ID, COALESCE(t.AD_Role_ID,0), COALESCE(t.AD_User_ID,0),"
+			+ " t.Stylesheet, (SELECT COUNT(*) FROM AD_UserDef_Theme_Detail d WHERE d.AD_UserDef_Theme_ID=t.AD_UserDef_Theme_ID AND d.IsActive='Y')"
+			+ " FROM AD_UserDef_Theme t WHERE t.AD_Client_ID=? AND t.Theme=? AND t.IsActive='Y'"
+			+ " ORDER BY COALESCE(t.AD_User_ID,0), COALESCE(t.AD_Role_ID,0), t.AD_Org_ID";
 		PreparedStatement pstmt = null;
 		ResultSet rs = null;
 		try {
-			pstmt = DB.prepareStatement("SELECT t.AD_UserDef_Theme_ID, t.AD_Org_ID, COALESCE(t.AD_Role_ID,0), COALESCE(t.AD_User_ID,0),"
-				+ " t.Stylesheet, (SELECT COUNT(*) FROM AD_UserDef_Theme_Detail d WHERE d.AD_UserDef_Theme_ID=t.AD_UserDef_Theme_ID AND d.IsActive='Y')"
-				+ " FROM AD_UserDef_Theme t WHERE t.AD_Client_ID=? AND t.Theme=? AND t.IsActive='Y'"
-				+ " ORDER BY COALESCE(t.AD_User_ID,0), COALESCE(t.AD_Role_ID,0), t.AD_Org_ID", null);
+			pstmt = DB.prepareStatement(sql, null);
 			pstmt.setInt(1, AD_Client_ID);
 			pstmt.setString(2, THEME);
 			rs = pstmt.executeQuery();
@@ -345,8 +350,8 @@ public class ThemeStore {
 				s.dark = DARK_STYLESHEET.equals(s.stylesheet);
 				list.add(s);
 			}
-		} catch (Exception e) {
-			throw new RuntimeException(e);
+		} catch (SQLException e) {
+			throw new DBException(e, sql);
 		} finally {
 			DB.close(rs, pstmt);
 		}

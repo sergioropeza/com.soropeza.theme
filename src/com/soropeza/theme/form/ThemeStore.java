@@ -160,10 +160,12 @@ public class ThemeStore {
 	 * @return the active value stored for the tenant (organization *), or null
 	 */
 	public String getSysConfig(String name, int AD_Client_ID) {
-		String value = DB.getSQLValueStringEx(null,
-			"SELECT Value FROM AD_SysConfig WHERE Name=? AND AD_Client_ID=? AND AD_Org_ID=0 AND IsActive='Y'",
-			name, AD_Client_ID);
-		return value == null ? null : value.trim();
+		// not setClient_ID(): the System value (AD_Client_ID=0) is also read from other tenants
+		MSysConfig cfg = new Query(ctx, MSysConfig.Table_Name, "Name=? AND AD_Client_ID=? AND AD_Org_ID=0", null)
+			.setParameters(name, AD_Client_ID)
+			.setOnlyActiveRecords(true)
+			.first();
+		return cfg == null || cfg.getValue() == null ? null : cfg.getValue().trim();
 	}
 
 	/**
@@ -336,8 +338,9 @@ public class ThemeStore {
 			int n = DB.executeUpdateEx("UPDATE AD_Message_Trl SET MsgText=?, IsTranslated='Y', IsActive='Y', Updated=?, UpdatedBy=?"
 				+ " WHERE AD_Message_ID=? AND AD_Language=? AND (MsgText<>? OR IsActive='N')",
 				new Object[] { e.getValue(), now, AD_User_ID, msg.getAD_Message_ID(), e.getKey(), e.getValue() }, trxName);
-			if (n == 0 && DB.getSQLValueEx(trxName, "SELECT COUNT(*) FROM AD_Message_Trl WHERE AD_Message_ID=? AND AD_Language=?",
-					msg.getAD_Message_ID(), e.getKey()) == 0) {
+			if (n == 0 && !new Query(ctx, MMessage.Table_Name + "_Trl", "AD_Message_ID=? AND AD_Language=?", trxName)
+					.setParameters(msg.getAD_Message_ID(), e.getKey())
+					.match()) {
 				DB.executeUpdateEx("INSERT INTO AD_Message_Trl (AD_Message_ID, AD_Language, AD_Client_ID, AD_Org_ID, IsActive,"
 					+ " Created, CreatedBy, Updated, UpdatedBy, MsgText, IsTranslated, AD_Message_Trl_UU)"
 					+ " VALUES (?,?,0,0,'Y',?,?,?,?,?,'Y',?)",
@@ -469,8 +472,7 @@ public class ThemeStore {
 		// a record with another stylesheet was not made by this form: never delete or clear it
 		if (scope.isOtherStylesheet())
 			return;
-		int details = DB.getSQLValueEx(trxName,
-			"SELECT COUNT(*) FROM AD_UserDef_Theme_Detail WHERE AD_UserDef_Theme_ID=?", theme.getAD_UserDef_Theme_ID());
+		int details = countDetails(theme, trxName);
 		// An empty record would still win the best match and hide broader records: remove it
 		if (details == 0) {
 			theme.deleteEx(true);
@@ -478,6 +480,17 @@ public class ThemeStore {
 			theme.setStylesheet(null);
 			theme.saveEx();
 		}
+	}
+
+	/**
+	 * @param theme   Theme Customization record
+	 * @param trxName transaction
+	 * @return its detail records, active or not
+	 */
+	private int countDetails(MUserDefTheme theme, String trxName) {
+		return new Query(ctx, MUserDefThemeDetail.Table_Name, "AD_UserDef_Theme_ID=?", trxName)
+			.setParameters(theme.getAD_UserDef_Theme_ID())
+			.count();
 	}
 
 	/** System tenant record for every user and role, where the login page looks */
@@ -542,8 +555,7 @@ public class ThemeStore {
 		}
 		if (detail != null && MODERN_LOGIN_ZUL.equals(detail.getNewValue()))
 			detail.deleteEx(true);
-		int others = DB.getSQLValueEx(trxName,
-			"SELECT COUNT(*) FROM AD_UserDef_Theme_Detail WHERE AD_UserDef_Theme_ID=?", theme.getAD_UserDef_Theme_ID());
+		int others = countDetails(theme, trxName);
 		if (others == 0 && Util.isEmpty(theme.getStylesheet(), true))
 			theme.deleteEx(true);
 	}
@@ -562,12 +574,23 @@ public class ThemeStore {
 	 * @return 1 active in this tenant, 2 active in the System tenant (shared), 0 otherwise
 	 */
 	public int getGadgetState(String zul) {
-		int owner = DB.getSQLValueEx(null, "SELECT MAX(AD_Client_ID)+1 FROM PA_DashboardContent"
-			+ " WHERE ZulFilePath=? AND AD_Client_ID IN (0,?) AND IsActive='Y' AND " + FOR_EVERYONE,
-			zul, AD_Client_ID);
-		if (owner <= 0)
-			return 0;
-		return owner - 1 == AD_Client_ID ? 1 : 2;
+		if (hasGadget(zul, AD_Client_ID))
+			return 1;
+		if (AD_Client_ID != 0 && hasGadget(zul, 0))
+			return 2;
+		return 0;
+	}
+
+	/**
+	 * @param zul          ZulFilePath of the gadget
+	 * @param AD_Client_ID tenant
+	 * @return true when the tenant has an active Dashboard Content of the gadget for every user and role
+	 */
+	private boolean hasGadget(String zul, int AD_Client_ID) {
+		return new Query(ctx, MDashboardContent.Table_Name, "ZulFilePath=? AND AD_Client_ID=? AND " + FOR_EVERYONE, null)
+			.setParameters(zul, AD_Client_ID)
+			.setOnlyActiveRecords(true)
+			.match();
 	}
 
 	/**

@@ -40,12 +40,15 @@ equivalentes en `modern-dark.css.dsp`).
 4. Como System, importar `2pack/2Pack_1.0.0.zip` desde la ventana **Pack In** (un fragment no puede
    aplicarlo solo al arrancar). Crea el tipo de entidad `SOP`, la ventana **Configuración del tema**, su
    entrada de menú, los 11 textos del login (inglés + `es_CO`) y el SysConfig `SOP_LOGIN_HERO_COLOR`.
+5. Después importar `2pack/2Pack_1.1.0.zip`: los 109 mensajes `SOP_Cfg*` con los textos de la ventana
+   (inglés + `es_CO`). Al actualizar desde 1.0.x, es el único paquete a importar.
 
 **Línea de comandos:** `RUN_ApplyPackInFromFolder.sh` solo aplica zips con nombre
 `yyyymmddHHMM_<ValorDelClient>_<descripción>.zip`, así que hay que copiar antes el 2Pack con un nombre como
-`202611090000_SYSTEM_SoropezaTheme.zip`. La ventana Pack In acepta `2Pack_1.0.0.zip` tal cual.
+`202611090000_SYSTEM_SoropezaTheme.zip` (y `202612100000_SYSTEM_SoropezaTheme110.zip` para el 1.1.0). La
+ventana Pack In acepta los zips tal cual.
 
-**Reimportar** el 2Pack vuelve el color del panel del login y sus textos a los valores por defecto, porque
+**Reimportar** `2Pack_1.0.0.zip` vuelve el color del panel del login y sus textos a los valores por defecto, porque
 el paquete los trae. Configurarlos otra vez desde la ventana después.
 
 **Desinstalar:** primero apagar en Configuración del tema todo lo que apunta a archivos del bundle, y
@@ -70,6 +73,13 @@ siguen siendo donde se guarda cada opción:
 Lo que es de System se edita con un rol del client System; desde otra empresa se ve en solo lectura. Al
 guardar solo se escribe lo que cambió. El Pack In da acceso al rol con el que se importa; para los roles
 de las empresas, ejecutar **Role Access Update** o darles acceso a la ventana a mano.
+
+**Textos de la ventana:** cada etiqueta y ayuda es un mensaje `SOP_Cfg*` (`AD_Message`), leído con `Msg`
+como en las ventanas del core, así que se puede traducir a cualquier idioma desde la ventana **Mensaje**.
+La clase `ThemeMessages` guarda los textos en español e inglés como respaldo: se usan cuando falta un
+mensaje o cuando no tiene traducción al idioma de la sesión. El Pack In solo importa las traducciones
+`es_CO` con el SysConfig `TWOPACK_HANDLE_TRANSLATIONS=Y`, y solo para idiomas del sistema; sin ellas una
+sesión en español sigue viendo la ventana en español.
 
 ## Color de acento
 

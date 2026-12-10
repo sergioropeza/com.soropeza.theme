@@ -39,12 +39,15 @@ counterparts in `modern-dark.css.dsp`).
 4. As System, import `2pack/2Pack_1.0.0.zip` from the **Pack In** window (a fragment cannot apply it by
    itself at startup). It creates the `SOP` entity type, the **Theme Configuration** form, its menu entry,
    the 11 login texts (English + `es_CO`) and the SysConfig `SOP_LOGIN_HERO_COLOR`.
+5. Then import `2pack/2Pack_1.1.0.zip`: the 109 `SOP_Cfg*` messages with the texts of the form (English +
+   `es_CO`). When upgrading from 1.0.x, this is the only package to import.
 
 **Command line:** `RUN_ApplyPackInFromFolder.sh` only applies zips named
 `yyyymmddHHMM_<ClientValue>_<description>.zip`, so copy the 2Pack first as, for example,
-`202611090000_SYSTEM_SoropezaTheme.zip`. The Pack In window accepts `2Pack_1.0.0.zip` as is.
+`202611090000_SYSTEM_SoropezaTheme.zip` (and `202612100000_SYSTEM_SoropezaTheme110.zip` for 1.1.0). The Pack
+In window accepts the zips as they are.
 
-**Re-importing** the 2Pack puts the login panel color and the login texts back to their defaults, because
+**Re-importing** `2Pack_1.0.0.zip` puts the login panel color and the login texts back to their defaults, because
 the package carries them. Set them again from the form afterwards.
 
 **Uninstall:** first turn off, in Theme Configuration, everything that points to files of the bundle,
@@ -69,6 +72,13 @@ where each setting is stored:
 System settings are edited with a System tenant role; from another tenant they are shown read-only.
 Saving only writes what changed. Pack In grants access to the role that imports it; for tenant roles, run
 **Role Access Update** or grant access to the form by hand.
+
+**Texts of the form:** every label and help text is a `SOP_Cfg*` message (`AD_Message`), read with `Msg`
+like the core forms, so it can be translated to any language from the **Message** window. The class
+`ThemeMessages` keeps the Spanish and English texts as a fallback: they are used when a message is
+missing, or when it has no translation for the session language. Pack In only imports the `es_CO`
+translations with SysConfig `TWOPACK_HANDLE_TRANSLATIONS=Y`, and only for system languages; without them a
+Spanish session still sees the form in Spanish.
 
 ## Accent color
 

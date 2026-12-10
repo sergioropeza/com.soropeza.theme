@@ -35,6 +35,7 @@ import org.compiere.model.MLookup;
 import org.compiere.model.MLookupFactory;
 import org.compiere.model.MOrg;
 import org.compiere.model.MRole;
+import org.compiere.model.MSysConfig;
 import org.compiere.model.MUser;
 import org.compiere.util.CLogger;
 import org.compiere.util.DB;
@@ -1024,18 +1025,18 @@ public class ThemeConfigForm extends ADForm {
 		try {
 			if (system) {
 				store.setSysConfig(ThemeStore.ACCENT_COLOR, accentField.getValue(),
-					"Soropeza Theme: accent color (hex #RGB or #RRGGBB, empty = default blue)", "S", trxName);
+					"Soropeza Theme: accent color (hex #RGB or #RRGGBB, empty = default blue)", MSysConfig.CONFIGURATIONLEVEL_System, trxName);
 				store.setSysConfig(ThemeStore.LABEL_FONT_SIZE, selected(labelSize),
-					"Soropeza Theme: font size in px of the field labels (11-16, empty = theme default)", "S", trxName);
+					"Soropeza Theme: font size in px of the field labels (11-16, empty = theme default)", MSysConfig.CONFIGURATIONLEVEL_System, trxName);
 				store.setSysConfig(ThemeStore.HERO_COLOR, heroColor.getValue(),
-					"Soropeza Theme: base color of the login brand panel (hex #RGB or #RRGGBB)", "S", trxName);
+					"Soropeza Theme: base color of the login brand panel (hex #RGB or #RRGGBB)", MSysConfig.CONFIGURATIONLEVEL_System, trxName);
 				store.setSysConfig(ThemeStore.HERO_LOGO_WHITE, selected(logoWhite),
-					"Soropeza Theme: Y/N paint the login brand panel logo white", "S", trxName);
+					"Soropeza Theme: Y/N paint the login brand panel logo white", MSysConfig.CONFIGURATIONLEVEL_System, trxName);
 				store.setSysConfig(ThemeStore.LOGO_LARGE, logoUrl.getValue(),
-					"Large logo (login)", "S", trxName);
+					"Large logo (login)", MSysConfig.CONFIGURATIONLEVEL_System, trxName);
 				if (!selected(leftPanel).equals(store.getEffectiveSysConfig(ThemeStore.LOGIN_LEFT_PANEL, "Y")))
 					store.setSysConfig(ThemeStore.LOGIN_LEFT_PANEL, selected(leftPanel),
-						"Login left panel: Y shown, H collapsed, I hidden", "S", trxName);
+						"Login left panel: Y shown, H collapsed, I hidden", MSysConfig.CONFIGURATIONLEVEL_System, trxName);
 				store.setModernLogin(modernLogin.isChecked(), t("Login moderno", "Modern login"), trxName);
 
 				String base = Language.getBaseAD_Language();
@@ -1061,7 +1062,7 @@ public class ThemeConfigForm extends ADForm {
 			if (!labelAbove.equalsIgnoreCase(store.getEffectiveSysConfig(ThemeStore.LABEL_ABOVE_INPUT, "N")))
 				store.setSysConfig(ThemeStore.LABEL_ABOVE_INPUT, labelAbove,
 					"Y/N - Define that label of AD window field is positioned above the input field instead of to the left.",
-					"C", trxName);
+					MSysConfig.CONFIGURATIONLEVEL_Client, trxName);
 
 			for (ThemeScope s : scopes)
 				if (s.changed)

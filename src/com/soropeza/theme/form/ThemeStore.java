@@ -23,6 +23,7 @@ import java.util.regex.Pattern;
 import org.adempiere.exceptions.DBException;
 import org.compiere.Adempiere;
 import org.compiere.model.MDashboardContent;
+import org.compiere.model.MEntityType;
 import org.compiere.model.MMessage;
 import org.compiere.model.MSysConfig;
 import org.compiere.model.MUserDefTheme;
@@ -57,6 +58,9 @@ public class ThemeStore {
 
 	public static final String DEFAULT_ACCENT = "#2563eb";
 	public static final String DEFAULT_HERO_COLOR = "#1E40AF";
+
+	/** Entity type of the plugin (AD_EntityType created by the 2Pack) */
+	public static final String ENTITY_TYPE = "SOP";
 
 	/** Theme the plugin styles */
 	public static final String THEME = "iceblue_c";
@@ -115,9 +119,8 @@ public class ThemeStore {
 	/** Entity type for new records: the plugin's own when its 2Pack is installed */
 	private String entityType() {
 		if (AD_Client_ID != 0)
-			return "U";
-		int n = DB.getSQLValueEx(null, "SELECT COUNT(*) FROM AD_EntityType WHERE EntityType='SOP'");
-		return n > 0 ? "SOP" : "U";
+			return MSysConfig.ENTITYTYPE_UserMaintained;
+		return MEntityType.get(ctx, ENTITY_TYPE) != null ? ENTITY_TYPE : MSysConfig.ENTITYTYPE_UserMaintained;
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -161,7 +164,7 @@ public class ThemeStore {
 		if (value.equals(current))
 			return;
 		if (value.length() == 0) {
-			if ("D".equals(cfg.getEntityType())) {
+			if (MSysConfig.ENTITYTYPE_Dictionary.equals(cfg.getEntityType())) {
 				cfg.setIsActive(false);
 				cfg.saveEx();
 			} else {

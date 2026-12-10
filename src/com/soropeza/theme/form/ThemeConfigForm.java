@@ -75,7 +75,9 @@ import com.soropeza.theme.form.ThemeStore.ThemeScope;
  */
 public class ThemeConfigForm extends ADForm {
 
-	private static final long serialVersionUID = 1L;
+	/** generated serial id */
+	private static final long serialVersionUID = 1690455841428970009L;
+	/** Logger */
 	private static final CLogger log = CLogger.getCLogger(ThemeConfigForm.class);
 
 	private static final String[] PRESETS = {
@@ -1114,7 +1116,8 @@ public class ThemeConfigForm extends ADForm {
 
 	/** Hex text box with a swatch, preset colors and a reset button */
 	static class ColorField extends Hlayout {
-		private static final long serialVersionUID = 1L;
+		/** generated serial id */
+		private static final long serialVersionUID = -5135024944419099147L;
 		private final Textbox text = new Textbox();
 		private final Div swatch = new Div();
 		private final String defaultValue;

@@ -18,6 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.UUID;
 import java.util.regex.Pattern;
 
 import org.adempiere.exceptions.DBException;
@@ -341,7 +342,7 @@ public class ThemeStore {
 					+ " Created, CreatedBy, Updated, UpdatedBy, MsgText, IsTranslated, AD_Message_Trl_UU)"
 					+ " VALUES (?,?,0,0,'Y',?,?,?,?,?,'Y',?)",
 					new Object[] { msg.getAD_Message_ID(), e.getKey(), now, AD_User_ID, now, AD_User_ID, e.getValue(),
-						java.util.UUID.randomUUID().toString() }, trxName);
+						UUID.randomUUID().toString() }, trxName);
 			}
 		}
 	}
@@ -626,7 +627,7 @@ public class ThemeStore {
 					+ " AD_Org_ID, IsActive, Created, CreatedBy, Updated, UpdatedBy, Name, IsTranslated, PA_DashboardContent_Trl_UU)"
 					+ " VALUES (?,?,?,0,'Y',?,?,?,?,?,'Y',?)",
 					new Object[] { content.getPA_DashboardContent_ID(), language, content.getAD_Client_ID(), now, AD_User_ID,
-						now, AD_User_ID, name, java.util.UUID.randomUUID().toString() }, trxName);
+						now, AD_User_ID, name, UUID.randomUUID().toString() }, trxName);
 			}
 		}
 	}

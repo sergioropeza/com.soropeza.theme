@@ -70,6 +70,8 @@ import com.soropeza.theme.form.ThemeStore.ThemeScope;
  *
  * Settings of the System tenant (accent color, login) are read-only from other tenants; the tenant
  * settings (labels above fields, dark mode, dashboard gadgets) apply to the tenant logged in.
+ *
+ * @author Sergio Oropeza
  */
 public class ThemeConfigForm extends ADForm {
 
@@ -1120,6 +1122,10 @@ public class ThemeConfigForm extends ADForm {
 		private final Toolbarbutton reset = new Toolbarbutton();
 		private Runnable onChange;
 
+		/**
+		 * @param value        stored value, null or empty for the default
+		 * @param defaultValue color used while the field is empty
+		 */
 		ColorField(String value, String defaultValue) {
 			this.defaultValue = defaultValue;
 			setSclass("sop-cfg-color");

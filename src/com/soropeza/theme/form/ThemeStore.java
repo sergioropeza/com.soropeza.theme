@@ -41,6 +41,8 @@ import org.compiere.util.Util;
  * Nothing here is new dictionary: the settings live in standard tables (AD_SysConfig,
  * AD_Message, AD_UserDef_Theme, PA_DashboardContent) so they keep working, and can still be
  * edited, without this form.
+ *
+ * @author Sergio Oropeza
  */
 public class ThemeStore {
 
@@ -95,23 +97,38 @@ public class ThemeStore {
 		{ "/zul/sop/performance.zul", "Desempeño", "Performance", 1, 1 },
 	};
 
+	/** Session context */
 	private final Properties ctx;
+	/** Tenant logged in: the settings are read and saved for it */
 	private final int AD_Client_ID;
 
+	/**
+	 * @param ctx session context; its tenant is the one whose settings are read and saved
+	 */
 	public ThemeStore(Properties ctx) {
 		this.ctx = ctx;
 		this.AD_Client_ID = Env.getAD_Client_ID(ctx);
 	}
 
+	/**
+	 * @return tenant logged in
+	 */
 	public int getAD_Client_ID() {
 		return AD_Client_ID;
 	}
 
-	/** Settings of the System tenant can only be changed while logged in to it */
+	/**
+	 * Settings of the System tenant can only be changed while logged in to it
+	 * @return true when logged in to the System tenant
+	 */
 	public boolean isSystem() {
 		return AD_Client_ID == 0;
 	}
 
+	/**
+	 * @param value text to check
+	 * @return true for a hex color #RGB or #RRGGBB (blanks around are ignored)
+	 */
 	public static boolean isHexColor(String value) {
 		return value != null && HEX_COLOR.matcher(value.trim()).matches();
 	}
@@ -128,13 +145,19 @@ public class ThemeStore {
 	/* ------------------------------------------------------------------ */
 
 	/**
-	 * @return the value stored for this tenant (organization *), or null.
 	 * Read straight from the table: the MSysConfig cache can be older than the last save.
+	 * @param name SysConfig name
+	 * @return the value stored for this tenant (organization *), or null
 	 */
 	public String getSysConfig(String name) {
 		return getSysConfig(name, AD_Client_ID);
 	}
 
+	/**
+	 * @param name         SysConfig name
+	 * @param AD_Client_ID tenant
+	 * @return the active value stored for the tenant (organization *), or null
+	 */
 	public String getSysConfig(String name, int AD_Client_ID) {
 		String value = DB.getSQLValueStringEx(null,
 			"SELECT Value FROM AD_SysConfig WHERE Name=? AND AD_Client_ID=? AND AD_Org_ID=0 AND IsActive='Y'",
@@ -142,7 +165,11 @@ public class ThemeStore {
 		return value == null ? null : value.trim();
 	}
 
-	/** @return the tenant value, else the System one, else the default */
+	/**
+	 * @param name         SysConfig name
+	 * @param defaultValue value when neither the tenant nor System has one
+	 * @return the tenant value, else the System one, else the default
+	 */
 	public String getEffectiveSysConfig(String name, String defaultValue) {
 		String value = getSysConfig(name);
 		if (Util.isEmpty(value) && AD_Client_ID != 0)
@@ -153,6 +180,11 @@ public class ThemeStore {
 	/**
 	 * Store a value for the current tenant. An empty value removes the record (or deactivates
 	 * it when it belongs to the core dictionary), so the code default applies again.
+	 * @param name               SysConfig name
+	 * @param value              new value, empty to remove it
+	 * @param description        description of a new record
+	 * @param configurationLevel configuration level of a new record (MSysConfig.CONFIGURATIONLEVEL_*)
+	 * @param trxName            transaction
 	 */
 	public void setSysConfig(String name, String value, String description, String configurationLevel, String trxName) {
 		MSysConfig cfg = new Query(ctx, MSysConfig.Table_Name, "Name=? AND AD_Org_ID=0", trxName)
@@ -190,7 +222,9 @@ public class ThemeStore {
 	/* Login brand panel texts (AD_Message SOP_LoginHero*)                 */
 	/* ------------------------------------------------------------------ */
 
-	/** @return base language first, then every other system language: AD_Language -> name */
+	/**
+	 * @return base language first, then every other system language: AD_Language -> name
+	 */
 	public Map<String, String> getLanguages() {
 		Map<String, String> languages = new LinkedHashMap<String, String>();
 		String base = Language.getBaseAD_Language();
@@ -213,13 +247,20 @@ public class ThemeStore {
 		return languages;
 	}
 
+	/**
+	 * @param heroText   row of {@link #HERO_TEXTS}
+	 * @param adLanguage AD_Language
+	 * @return the Spanish default for a Spanish language, else the English one
+	 */
 	public static String defaultText(String[] heroText, String adLanguage) {
 		return adLanguage != null && adLanguage.startsWith("es") ? heroText[1] : heroText[2];
 	}
 
 	/**
-	 * @return key -> (AD_Language -> text) for the messages that exist and are active.
+	 * Texts of the login brand panel messages that exist and are active.
 	 * A language without translation gets the base text, as the login panel does.
+	 * @param languages system languages, from {@link #getLanguages()}
+	 * @return key -> (AD_Language -> text)
 	 */
 	public Map<String, Map<String, String>> getHeroTexts(Map<String, String> languages) {
 		Map<String, Map<String, String>> texts = new HashMap<String, Map<String, String>>();
@@ -255,6 +296,9 @@ public class ThemeStore {
 	/**
 	 * Store the texts of one message. Missing messages are only created when the texts differ
 	 * from the defaults, so an untouched form leaves the dictionary as it is.
+	 * @param heroText   row of {@link #HERO_TEXTS}
+	 * @param byLanguage AD_Language -> text, with the base language
+	 * @param trxName    transaction
 	 */
 	public void setHeroText(String[] heroText, Map<String, String> byLanguage, String trxName) {
 		String key = heroText[0];
@@ -308,6 +352,7 @@ public class ThemeStore {
 
 	/** One AD_UserDef_Theme record of the current tenant, or a new one */
 	public static class ThemeScope {
+		/** 0 = not saved yet */
 		public int AD_UserDef_Theme_ID;
 		public int AD_Org_ID;
 		/** 0 = any */
@@ -315,21 +360,34 @@ public class ThemeStore {
 		/** 0 = any */
 		public int AD_User_ID;
 		public String stylesheet;
+		/** active AD_UserDef_Theme_Detail records */
 		public int details;
+		/** the stylesheet is the dark one */
 		public boolean dark;
+		/** removed in the form */
 		public boolean removed;
 		/** touched in the form: only those are saved */
 		public boolean changed;
 
+		/**
+		 * @return true when the record has a stylesheet that is not the dark one (not made by the form)
+		 */
 		public boolean isOtherStylesheet() {
 			return !Util.isEmpty(stylesheet, true) && !DARK_STYLESHEET.equals(stylesheet);
 		}
 
+		/**
+		 * @param other another scope
+		 * @return true when both target the same organization, role and user
+		 */
 		public boolean sameScope(ThemeScope other) {
 			return AD_Org_ID == other.AD_Org_ID && AD_Role_ID == other.AD_Role_ID && AD_User_ID == other.AD_User_ID;
 		}
 	}
 
+	/**
+	 * @return active Theme Customization records of the tenant for the theme, the broader first
+	 */
 	public List<ThemeScope> getThemeScopes() {
 		List<ThemeScope> list = new ArrayList<ThemeScope>();
 		String sql = "SELECT t.AD_UserDef_Theme_ID, t.AD_Org_ID, COALESCE(t.AD_Role_ID,0), COALESCE(t.AD_User_ID,0),"
@@ -362,7 +420,12 @@ public class ThemeStore {
 		return list;
 	}
 
-	/** Apply the dark mode choice of one scope */
+	/**
+	 * Apply the dark mode choice of one scope
+	 * @param scope   scope from the form
+	 * @param name    name of a new record
+	 * @param trxName transaction
+	 */
 	public void saveThemeScope(ThemeScope scope, String name, String trxName) {
 		// read the record again: setModernLogin may have deleted it or changed its details in this same save
 		MUserDefTheme theme = scope.AD_UserDef_Theme_ID > 0
@@ -430,6 +493,9 @@ public class ThemeStore {
 			.first();
 	}
 
+	/**
+	 * @return true when the System tenant record replaces the login page with the split-screen one
+	 */
 	public boolean isModernLogin() {
 		MUserDefTheme theme = getLoginTheme(null);
 		if (theme == null || !theme.isActive())
@@ -438,6 +504,12 @@ public class ThemeStore {
 		return detail != null && detail.isActive() && MODERN_LOGIN_ZUL.equals(detail.getNewValue());
 	}
 
+	/**
+	 * Turn the split-screen login on or off (System tenant Theme Customization).
+	 * @param on      true for the split-screen login
+	 * @param name    name of a new record
+	 * @param trxName transaction
+	 */
 	public void setModernLogin(boolean on, String name, String trxName) {
 		MUserDefTheme theme = getLoginTheme(trxName);
 		if (theme == null) {
@@ -483,9 +555,10 @@ public class ThemeStore {
 	private static final String FOR_EVERYONE = "COALESCE(AD_User_ID,0)=0 AND COALESCE(AD_Role_ID,0)=0";
 
 	/**
-	 * @return 1 active in this tenant, 2 active in the System tenant (shared), 0 otherwise.
 	 * Only records for every user and role count. Like the core (MDashboardContent.getForSessionQuery),
 	 * an empty user or role is NULL or 0; 0 is the column default, so records made in the window have it.
+	 * @param zul ZulFilePath of the gadget
+	 * @return 1 active in this tenant, 2 active in the System tenant (shared), 0 otherwise
 	 */
 	public int getGadgetState(String zul) {
 		int owner = DB.getSQLValueEx(null, "SELECT MAX(AD_Client_ID)+1 FROM PA_DashboardContent"
@@ -500,6 +573,9 @@ public class ThemeStore {
 	 * Turn one of the plugin gadgets on or off for the tenant. A new Dashboard Content gets its name in
 	 * the base language plus a translation for every system language (Spanish or English), so the title
 	 * follows the language of each session.
+	 * @param gadget  row of {@link #GADGETS}
+	 * @param on      true to turn it on
+	 * @param trxName transaction
 	 */
 	public void setGadget(Object[] gadget, boolean on, String trxName) {
 		String zul = (String) gadget[0];

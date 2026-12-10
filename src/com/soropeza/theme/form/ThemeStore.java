@@ -155,8 +155,9 @@ public class ThemeStore {
 	 * it when it belongs to the core dictionary), so the code default applies again.
 	 */
 	public void setSysConfig(String name, String value, String description, String configurationLevel, String trxName) {
-		MSysConfig cfg = new Query(ctx, MSysConfig.Table_Name, "Name=? AND AD_Client_ID=? AND AD_Org_ID=0", trxName)
-			.setParameters(name, AD_Client_ID)
+		MSysConfig cfg = new Query(ctx, MSysConfig.Table_Name, "Name=? AND AD_Org_ID=0", trxName)
+			.setParameters(name)
+			.setClient_ID()
 			.first();
 		value = value == null ? "" : value.trim();
 		// an inactive record counts as missing: never touch a record whose value is not changing
@@ -370,9 +371,10 @@ public class ThemeStore {
 		boolean wantDark = scope.dark && !scope.removed;
 		if (theme == null && wantDark) {
 			// an inactive record with the same scope is not listed, but the unique index still sees it: reuse it
-			theme = new Query(ctx, MUserDefTheme.Table_Name, "AD_Client_ID=? AND Theme=? AND AD_Org_ID=?"
+			theme = new Query(ctx, MUserDefTheme.Table_Name, "Theme=? AND AD_Org_ID=?"
 				+ " AND COALESCE(AD_Role_ID,0)=? AND COALESCE(AD_User_ID,0)=?", trxName)
-				.setParameters(AD_Client_ID, THEME, scope.AD_Org_ID, scope.AD_Role_ID, scope.AD_User_ID)
+				.setParameters(THEME, scope.AD_Org_ID, scope.AD_Role_ID, scope.AD_User_ID)
+				.setClient_ID()
 				.first();
 			if (theme != null && !theme.isActive()) {
 				theme.setIsActive(true);
@@ -502,8 +504,9 @@ public class ThemeStore {
 	public void setGadget(Object[] gadget, boolean on, String trxName) {
 		String zul = (String) gadget[0];
 		MDashboardContent content = new Query(ctx, MDashboardContent.Table_Name,
-			"ZulFilePath=? AND AD_Client_ID=? AND " + FOR_EVERYONE, trxName)
-			.setParameters(zul, AD_Client_ID)
+			"ZulFilePath=? AND " + FOR_EVERYONE, trxName)
+			.setParameters(zul)
+			.setClient_ID()
 			.setOrderBy("IsActive DESC, PA_DashboardContent_ID")
 			.first();
 		if (content == null) {

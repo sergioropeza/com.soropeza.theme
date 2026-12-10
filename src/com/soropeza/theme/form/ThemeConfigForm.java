@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.logging.Level;
 
 import org.adempiere.webui.component.Button;
@@ -30,6 +31,7 @@ import org.adempiere.webui.editor.WSearchEditor;
 import org.adempiere.webui.panel.ADForm;
 import org.adempiere.webui.theme.ThemeManager;
 import org.adempiere.webui.window.Dialog;
+import org.compiere.model.MClient;
 import org.compiere.model.MColumn;
 import org.compiere.model.MLookup;
 import org.compiere.model.MLookupFactory;
@@ -90,6 +92,8 @@ public class ThemeConfigForm extends ADForm {
 		{ "Grafito", "Graphite", "Corporativo: finanzas, legal, consultoría.", "Corporate: finance, legal, consulting.", "#334155", "#0f172a" },
 	};
 
+	/** Session context */
+	private Properties ctx;
 	private boolean es;
 	private ThemeStore store;
 	private final List<Div> styleCards = new ArrayList<Div>();
@@ -134,8 +138,9 @@ public class ThemeConfigForm extends ADForm {
 
 	@Override
 	protected void initForm() {
-		es = Env.getAD_Language(Env.getCtx()).startsWith("es");
-		store = new ThemeStore(Env.getCtx());
+		ctx = Env.getCtx();
+		es = Env.getAD_Language(ctx).startsWith("es");
+		store = new ThemeStore(ctx);
 		setSclass("sop-cfg");
 		setHeight("100%");
 		setWidth("100%");
@@ -166,7 +171,7 @@ public class ThemeConfigForm extends ADForm {
 		Label title = new Label(t("Configuración del tema", "Theme Configuration"));
 		title.setSclass("sop-cfg-title");
 		header.appendChild(title);
-		String client = DB.getSQLValueStringEx(null, "SELECT Name FROM AD_Client WHERE AD_Client_ID=?", store.getAD_Client_ID());
+		String client = MClient.get(ctx, store.getAD_Client_ID()).getName();
 		Label subtitle = new Label(t("Empresa: ", "Tenant: ") + client
 			+ (store.isSystem() ? "" : t("  ·  Lo que es de System se muestra en solo lectura",
 				"  ·  System settings are shown read-only")));
@@ -532,7 +537,7 @@ public class ThemeConfigForm extends ADForm {
 		scopeUserBox = new Div();
 		try {
 			int AD_Column_ID = MColumn.getColumn_ID("AD_UserDef_Theme", "AD_User_ID");
-			MLookup lookup = MLookupFactory.get(Env.getCtx(), getWindowNo(), 0, AD_Column_ID, DisplayType.Search);
+			MLookup lookup = MLookupFactory.get(ctx, getWindowNo(), 0, AD_Column_ID, DisplayType.Search);
 			scopeUser = new WSearchEditor("AD_User_ID", false, false, true, lookup);
 			scopeUserBox.appendChild(scopeUser.getComponent());
 		} catch (Exception e) {
@@ -587,11 +592,11 @@ public class ThemeConfigForm extends ADForm {
 	private String describeScope(ThemeScope s) {
 		StringBuilder sb = new StringBuilder();
 		if (s.AD_User_ID > 0)
-			sb.append(t("Usuario: ", "User: ")).append(MUser.get(Env.getCtx(), s.AD_User_ID).getName());
+			sb.append(t("Usuario: ", "User: ")).append(MUser.get(ctx, s.AD_User_ID).getName());
 		if (s.AD_Role_ID > 0) {
 			if (sb.length() > 0)
 				sb.append(" · ");
-			sb.append(t("Rol: ", "Role: ")).append(MRole.get(Env.getCtx(), s.AD_Role_ID).getName());
+			sb.append(t("Rol: ", "Role: ")).append(MRole.get(ctx, s.AD_Role_ID).getName());
 		}
 		if (sb.length() == 0)
 			sb.append(t("Todos", "Everyone"));
@@ -611,7 +616,7 @@ public class ThemeConfigForm extends ADForm {
 			who.setSclass("sop-cfg-scope-who");
 			who.appendChild(new Label(describeScope(s)));
 			String org = s.AD_Org_ID == 0 ? t("todas las organizaciones", "every organization")
-				: MOrg.get(Env.getCtx(), s.AD_Org_ID).getName();
+				: MOrg.get(ctx, s.AD_Org_ID).getName();
 			Label note = new Label(org
 				+ (s.details > 0 ? t(" · también tiene otras personalizaciones (p. ej. el login)", " · also has other customizations (e.g. the login)") : "")
 				+ (s.isOtherStylesheet() ? t(" · usa otra hoja de estilo: ", " · uses another stylesheet: ") + s.stylesheet : "")
@@ -817,7 +822,7 @@ public class ThemeConfigForm extends ADForm {
 		previewLogo.setSrc(logo);
 		previewLogo.setSclass("sop-cfg-preview-logo" + (paintWhite ? " sop-cfg-preview-logo-white" : " sop-cfg-preview-logo-boxed"));
 
-		String language = Env.getAD_Language(Env.getCtx());
+		String language = Env.getAD_Language(ctx);
 		previewName.setValue(previewText("SOP_LoginHeroName", language));
 		previewTitle.setValue(previewText("SOP_LoginHeroTitle", language));
 	}

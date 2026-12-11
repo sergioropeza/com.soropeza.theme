@@ -3,7 +3,7 @@
 All notable changes to this project. The 2Pack (`2pack/2Pack_<version>.zip`) keeps the version in which it
 last changed; the bundle version (`13.0.0`) tracks the iDempiere release it targets.
 
-## [Unreleased]
+## [1.1.0] - 2026-12-10
 
 New 2Pack `2Pack_1.1.0.zip`, incremental: to upgrade from 1.0.x, replace the jar, restart and import only
 `2Pack_1.1.0.zip` (it does not touch the login color or texts). New installs import `2Pack_1.0.0.zip` and
@@ -83,5 +83,6 @@ default `iceblue_c` theme.
 - Importing the 2Pack again puts the login panel color and the login texts back to their defaults
   (the 2Pack carries them). Set them again from the form after a re-import.
 
+[1.1.0]: https://github.com/sergioropeza/com.soropeza.theme/releases/tag/v1.1.0
 [1.0.1]: https://github.com/sergioropeza/com.soropeza.theme/releases/tag/v1.0.1
 [1.0.0]: https://github.com/sergioropeza/com.soropeza.theme/releases/tag/v1.0.0

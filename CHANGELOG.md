@@ -3,6 +3,22 @@
 All notable changes to this project. The 2Pack (`2pack/2Pack_<version>.zip`) keeps the version in which it
 last changed; the bundle version (`13.0.0`) tracks the iDempiere release it targets.
 
+## [Unreleased]
+
+New 2Pack `2Pack_1.1.0.zip`, incremental: to upgrade from 1.0.x, replace the jar, restart and import only
+`2Pack_1.1.0.zip` (it does not touch the login color or texts). New installs import `2Pack_1.0.0.zip` and
+then `2Pack_1.1.0.zip`.
+
+### Theme Configuration form
+- The texts of the form are `SOP_Cfg*` messages, translatable to any language from the Message window.
+  Without the 2Pack or a translation the form keeps showing its Spanish or English texts.
+- The organization and role lists of the Dark mode tab only show what the role has access to.
+
+### Code
+- Java code aligned with the iDempiere core conventions: ID variables named after their columns,
+  `DBException` with the SQL, core constants, `Query.setClient_ID()`, `ZKUpdateUtil` and `ButtonFactory`,
+  Javadoc on the public API.
+
 ## [1.0.1] - 2026-12-10
 
 Only the jar changes. The 2Pack is still `2Pack_1.0.0.zip`: to upgrade from 1.0.0, replace the jar and

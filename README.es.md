@@ -28,11 +28,12 @@ iDempiere 13 con el tema por defecto `iceblue_c`.
 
 ## Instalación
 
-1. Descargar el `.jar` y `2Pack_1.0.0.zip` del
+1. Descargar el `.jar`, `2Pack_1.0.0.zip` y `2Pack_1.1.0.zip` del
    [último release](https://github.com/sergioropeza/com.soropeza.theme/releases/latest).
 2. Copiar el jar a la carpeta `plugins/` del servidor (o instalarlo desde la consola Felix) y
    **reiniciar** el servidor.
-3. Entrar como **System** e importar `2Pack_1.0.0.zip` desde la ventana **Pack In** (Importar un paquete).
+3. Entrar como **System** e importar `2Pack_1.0.0.zip` y después `2Pack_1.1.0.zip` desde la ventana
+   **Pack In** (Importar un paquete). Al actualizar desde 1.0.x, importar solo `2Pack_1.1.0.zip`.
 4. Recargar el navegador con **Ctrl+Shift+R**.
 
 Para desinstalar, primero apagar el modo oscuro, el login dividido y los gadgets en Configuración del
@@ -62,8 +63,9 @@ los dos botones junto a su nombre.
 
 - Los cambios de color se ven al recargar el navegador (Ctrl+Shift+R); el modo oscuro y los gadgets, al
   volver a iniciar sesión.
-- Importar el 2Pack de nuevo vuelve el color y los textos del login a los valores por defecto:
-  configurarlos otra vez desde la ventana.
+- Importar `2Pack_1.0.0.zip` de nuevo vuelve el color y los textos del login a los valores por defecto:
+  configurarlos otra vez desde la ventana. `2Pack_1.1.0.zip` solo agrega los textos de la ventana y no
+  cambia nada más.
 - Algunas ventanas pintan sus propios colores y pueden quedar claras en modo oscuro.
 - Si otro plugin también trae `iceblue_c/css/fragment/custom.css.dsp`, solo se carga uno de los dos.
 

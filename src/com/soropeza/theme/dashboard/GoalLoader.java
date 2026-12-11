@@ -1,3 +1,10 @@
+/******************************************************************************
+ * Soropeza Theme for iDempiere                                               *
+ * Copyright (C) Sergio Oropeza                                               *
+ * This program is free software; you can redistribute it and/or modify it    *
+ * under the terms version 2 of the GNU General Public License as published   *
+ * by the Free Software Foundation, or (at your option) any later version.    *
+ *****************************************************************************/
 package com.soropeza.theme.dashboard;
 
 import java.sql.PreparedStatement;
@@ -26,6 +33,8 @@ import org.compiere.util.Env;
  * "Open Invoices", invoiceOpen() per invoice) takes minutes and the whole Home tab stays on "Processing".
  * Here the goals are returned with their last stored values and stale ones are recalculated in the
  * background, at most one recalculation per goal at a time; the next dashboard load shows the new values.
+ *
+ * @author Sergio Oropeza
  */
 public final class GoalLoader {
 
@@ -34,10 +43,12 @@ public final class GoalLoader {
 	/** PA_Goal_IDs being recalculated right now (JVM wide) */
 	private static final Set<Integer> running = ConcurrentHashMap.newKeySet();
 
+	/** Static methods only */
 	private GoalLoader() {
 	}
 
 	/**
+	 * Active goals of a user; the stale ones are recalculated in the background.
 	 * @param ctx        session context
 	 * @param AD_User_ID user
 	 * @return active goals of the user (same selection as core), with their stored values
@@ -77,11 +88,11 @@ public final class GoalLoader {
 	}
 
 	/** Recalculate the given goals in a background thread with a copy of the session context */
-	private static void refresh(Properties ctx, List<Integer> goalIds) {
+	private static void refresh(Properties ctx, List<Integer> PA_Goal_IDs) {
 		final List<Integer> todo = new ArrayList<Integer>();
-		for (Integer id : goalIds) {
-			if (running.add(id))
-				todo.add(id);
+		for (Integer PA_Goal_ID : PA_Goal_IDs) {
+			if (running.add(PA_Goal_ID))
+				todo.add(PA_Goal_ID);
 		}
 		if (todo.isEmpty())
 			return;
@@ -91,20 +102,20 @@ public final class GoalLoader {
 			Adempiere.getThreadPoolExecutor().submit(() -> {
 				try {
 					ServerContext.setCurrentInstance(threadCtx);
-					for (Integer id : todo) {
+					for (Integer PA_Goal_ID : todo) {
 						try {
-							MGoal goal = new MGoal(threadCtx, id, null);
+							MGoal goal = new MGoal(threadCtx, PA_Goal_ID, null);
 							// recheck: another session may have refreshed it meanwhile
 							goal.updateGoal(false);
 						} catch (Exception e) {
-							log.log(Level.WARNING, "PA_Goal_ID=" + id, e);
+							log.log(Level.WARNING, "PA_Goal_ID=" + PA_Goal_ID, e);
 						} finally {
-							running.remove(id);
+							running.remove(PA_Goal_ID);
 						}
 					}
 				} finally {
-					for (Integer id : todo)
-						running.remove(id);
+					for (Integer PA_Goal_ID : todo)
+						running.remove(PA_Goal_ID);
 					ServerContext.dispose();
 				}
 			});

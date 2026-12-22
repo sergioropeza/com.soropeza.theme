@@ -11,6 +11,8 @@ last changed; the bundle version (`13.0.0`) tracks the iDempiere release it targ
   the logo (`SOP_THEME_HEADER_COLORED`, `SOP_THEME_HEADER_NAME`, System tenant).
 
 ### Changed
+- The desktop header is in the accent color by default, also after upgrading an existing installation: set
+  SysConfig `SOP_THEME_HEADER_COLORED=N` (System tenant) to keep the white header.
 - Window toolbar icons use the accent color.
 
 ## [1.1.0] - 2026-12-10

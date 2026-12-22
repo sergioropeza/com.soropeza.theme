@@ -71,6 +71,14 @@
 }
 </c:if>
 
+<%-- coloured header (on by default): darker accent, same gradient as the light mode --%>
+<c:if test="${u:sysConfig('SOP_THEME_HEADER_COLORED', 'Y') != 'N'}">
+:root {
+	--sop-header-bg: color-mix(in srgb, var(--sop-accent) 62%, #000000);
+	--sop-header-bg-end: color-mix(in srgb, var(--sop-accent) 46%, #000000);
+}
+</c:if>
+
 <%-- inline light backgrounds set from Java (DateRangeEditor, LinkWindow, WChat, find window, Mask...) --%>
 [style*="background: white"], [style*="background-color: white"],
 [style*="background-color: #fff"], [style*="background-color:#fff"],

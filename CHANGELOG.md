@@ -3,6 +3,16 @@
 All notable changes to this project. The 2Pack (`2pack/2Pack_<version>.zip`) keeps the version in which it
 last changed; the bundle version (`13.0.0`) tracks the iDempiere release it targets.
 
+## [Unreleased]
+
+### Added
+- Header options in Theme Configuration: header in the accent color (on by default, a soft gradient, darkened
+  automatically when the accent is too light for white text; `N` restores the white header) and a name beside
+  the logo (`SOP_THEME_HEADER_COLORED`, `SOP_THEME_HEADER_NAME`, System tenant).
+
+### Changed
+- Window toolbar icons use the accent color.
+
 ## [1.1.0] - 2026-12-10
 
 New 2Pack `2Pack_1.1.0.zip`, incremental: to upgrade from 1.0.x, replace the jar, restart and import only

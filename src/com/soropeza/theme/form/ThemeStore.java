@@ -49,6 +49,12 @@ public class ThemeStore {
 
 	/* SysConfig, System tenant */
 	public static final String ACCENT_COLOR = "SOP_THEME_ACCENT_COLOR";
+	/** Y paints the desktop header with the accent color */
+	public static final String HEADER_COLORED = "SOP_THEME_HEADER_COLORED";
+	/** Name shown beside the header logo */
+	public static final String HEADER_NAME = "SOP_THEME_HEADER_NAME";
+	/** Characters and length the stylesheet accepts for {@link #HEADER_NAME} (same list in custom.css.dsp) */
+	public static final Pattern HEADER_NAME_PATTERN = Pattern.compile("[A-Za-z0-9 .&_()\\-]{0,40}");
 	/** Font size in px of the field labels of data windows; the stylesheet only accepts LABEL_FONT_SIZES */
 	public static final String LABEL_FONT_SIZE = "SOP_THEME_LABEL_FONT_SIZE";
 	public static final String[] LABEL_FONT_SIZES = { "11", "12", "13", "14", "15", "16" };

@@ -108,6 +108,8 @@ public class ThemeConfigForm extends ADForm {
 	/* Appearance */
 	private ColorField accentField;
 	private Label accentContrast;
+	private Checkbox headerColored;
+	private Textbox headerName;
 	private Checkbox labelAboveInput;
 	private Listbox labelSize;
 	private Label labelSample;
@@ -341,6 +343,22 @@ public class ThemeConfigForm extends ADForm {
 			accentBox);
 		refreshContrast();
 		content.appendChild(colors);
+
+		Div bar = section(msg("SOP_CfgHeaderBar"), null);
+		if (!store.isSystem())
+			bar.appendChild(systemOnlyBanner());
+		headerColored = new Checkbox();
+		headerColored.setLabel(msg("SOP_CfgHeaderColored"));
+		headerColored.setChecked(!"N".equals(store.getSysConfig(ThemeStore.HEADER_COLORED, 0)));
+		headerColored.setDisabled(!store.isSystem());
+		setting(bar, "SOP_THEME_HEADER_COLORED", msg("SOP_CfgHeaderColoredHelp"), headerColored);
+		headerName = new Textbox();
+		headerName.setMaxlength(40);
+		String currentName = store.getSysConfig(ThemeStore.HEADER_NAME, 0);
+		headerName.setValue(currentName == null ? "" : currentName);
+		headerName.setDisabled(!store.isSystem());
+		setting(bar, "SOP_THEME_HEADER_NAME", msg("SOP_CfgHeaderNameHelp"), headerName);
+		content.appendChild(bar);
 
 		Div windows = section(msg("SOP_CfgDataWindows"), null);
 		labelAboveInput = new Checkbox();
@@ -983,6 +1001,10 @@ public class ThemeConfigForm extends ADForm {
 				Dialog.error(getWindowNo(), "Error", msg("SOP_CfgInvalidColor"));
 				return;
 			}
+			if (!ThemeStore.HEADER_NAME_PATTERN.matcher(headerName.getValue().trim()).matches()) {
+				Dialog.error(getWindowNo(), "Error", msg("SOP_CfgInvalidHeaderName"));
+				return;
+			}
 		}
 
 		Trx trx = Trx.get(Trx.createTrxName("SOPTheme"), true);
@@ -991,6 +1013,10 @@ public class ThemeConfigForm extends ADForm {
 			if (system) {
 				store.setSysConfig(ThemeStore.ACCENT_COLOR, accentField.getValue(),
 					"Soropeza Theme: accent color (hex #RGB or #RRGGBB, empty = default blue)", MSysConfig.CONFIGURATIONLEVEL_System, trxName);
+				store.setSysConfig(ThemeStore.HEADER_COLORED, headerColored.isChecked() ? "Y" : "N",
+					"Soropeza Theme: N keeps the desktop header white; otherwise it is painted with the accent color", MSysConfig.CONFIGURATIONLEVEL_System, trxName);
+				store.setSysConfig(ThemeStore.HEADER_NAME, headerName.getValue(),
+					"Soropeza Theme: name shown beside the header logo", MSysConfig.CONFIGURATIONLEVEL_System, trxName);
 				store.setSysConfig(ThemeStore.LABEL_FONT_SIZE, selected(labelSize),
 					"Soropeza Theme: font size in px of the field labels (11-16, empty = theme default)", MSysConfig.CONFIGURATIONLEVEL_System, trxName);
 				store.setSysConfig(ThemeStore.HERO_COLOR, heroColor.getValue(),

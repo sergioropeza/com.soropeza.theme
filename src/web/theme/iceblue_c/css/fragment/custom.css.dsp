@@ -2612,6 +2612,16 @@ html.sop-compact .adwindow-form.form-label-above-input .z-checkbox {
 	border-radius: 999px;
 	padding-left: 16px;
 }
+<%-- the button sits over the right end of the input: same rounded end --%>
+.desktop-header .global-search-box.z-bandbox > .z-bandbox-button {
+	border-radius: 0 999px 999px 0;
+}
+<%-- the row is 24px high and ZK hides its overflow, which cut the 30px search box and the top of the logo
+     with its outline; clip only sideways so a long row still does not run into the user panel --%>
+.desktop-header .desktop-header-left.z-hlayout {
+	overflow-x: clip;
+	overflow-y: visible;
+}
 
 <%-- on by default: only an explicit 'N' keeps the plain white header --%>
 <c:if test="${u:sysConfig('SOP_THEME_HEADER_COLORED', 'Y') != 'N'}">

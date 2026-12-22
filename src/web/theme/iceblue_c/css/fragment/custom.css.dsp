@@ -2616,11 +2616,17 @@ html.sop-compact .adwindow-form.form-label-above-input .z-checkbox {
 <%-- on by default: only an explicit 'N' keeps the plain white header --%>
 <c:if test="${u:sysConfig('SOP_THEME_HEADER_COLORED', 'Y') != 'N'}">
 :root {
-	<%-- the accent, with its lightness capped so the white text keeps >= 4.5:1 (OKLCH; the
-	     color-mix line is the fallback for browsers without relative colors) --%>
+	<%-- fallback for browsers without relative colors --%>
 	--sop-header-bg: color-mix(in srgb, var(--sop-accent) 80%, #000000);
-	--sop-header-bg: oklch(from var(--sop-accent) min(l, 0.55) c h);
 	--sop-header-bg-end: color-mix(in srgb, var(--sop-header-bg) 75%, #000000);
+}
+<%-- the accent, with its lightness capped so the white text keeps >= 4.5:1 (OKLCH). A custom property
+     accepts any value, so a second declaration in the same rule would always win over the fallback and
+     leave the header transparent in browsers without relative colors: it has to go behind @supports --%>
+@supports (color: oklch(from red l c h)) {
+	:root {
+		--sop-header-bg: oklch(from var(--sop-accent) min(l, 0.55) c h);
+	}
 }
 .desktop-header {
 	--zk-desktop-header-background-color: var(--sop-header-bg);

@@ -41,11 +41,15 @@ equivalentes en `modern-dark.css.dsp`).
    aplicarlo solo al arrancar). Crea el tipo de entidad `SOP`, la ventana **Configuración del tema**, su
    entrada de menú, los 11 textos del login (inglés + `es_CO`) y el SysConfig `SOP_LOGIN_HERO_COLOR`.
 5. Después importar `2pack/2Pack_1.1.0.zip`: los 109 mensajes `SOP_Cfg*` con los textos de la ventana
-   (inglés + `es_CO`). Al actualizar desde 1.0.x, es el único paquete a importar.
+   (inglés + `es_CO`).
+6. Después importar `2pack/2Pack_1.2.0.zip`: los 5 mensajes de las opciones del encabezado (inglés +
+   `es_CO`). Al actualizar, importar solo los paquetes más nuevos que la versión instalada: `2Pack_1.1.0.zip`
+   y `2Pack_1.2.0.zip` desde 1.0.x, `2Pack_1.2.0.zip` desde 1.1.x.
 
 **Línea de comandos:** `RUN_ApplyPackInFromFolder.sh` solo aplica zips con nombre
 `yyyymmddHHMM_<ValorDelClient>_<descripción>.zip`, así que hay que copiar antes el 2Pack con un nombre como
-`202611090000_SYSTEM_SoropezaTheme.zip` (y `202612100000_SYSTEM_SoropezaTheme110.zip` para el 1.1.0). La
+`202611090000_SYSTEM_SoropezaTheme.zip` (`202612100000_SYSTEM_SoropezaTheme110.zip` para el 1.1.0 y
+`202612220000_SYSTEM_SoropezaTheme120.zip` para el 1.2.0). La
 ventana Pack In acepta los zips tal cual.
 
 **Reimportar** `2Pack_1.0.0.zip` vuelve el color del panel del login y sus textos a los valores por defecto, porque

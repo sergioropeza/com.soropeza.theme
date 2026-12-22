@@ -5,6 +5,9 @@ last changed; the bundle version (`13.0.0`) tracks the iDempiere release it targ
 
 ## [Unreleased]
 
+New 2Pack `2Pack_1.2.0.zip`, incremental: the 5 `SOP_Cfg*` messages of the header options. To upgrade from
+1.1.x, replace the jar, restart and import only `2Pack_1.2.0.zip`.
+
 ### Added
 - Header options in Theme Configuration: header in the accent color (on by default, a soft gradient, darkened
   automatically when the accent is too light for white text; `N` restores the white header) and a name beside

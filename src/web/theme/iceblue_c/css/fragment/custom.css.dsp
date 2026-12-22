@@ -2627,6 +2627,17 @@ html.sop-compact .adwindow-form.form-label-above-input .z-checkbox {
 .desktop-header .global-search-box.z-bandbox {
 	height: 30px;
 }
+<%-- the icon sat at the top of the 30px button; center it, a bit off the rounded end --%>
+.desktop-header .global-search-box.z-bandbox > .z-bandbox-button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	padding: 0 4px 0 0;
+}
+.desktop-header .global-search-box.z-bandbox > input.z-bandbox-input {
+	padding-right: 36px;
+}
 .desktop-header .desktop-header-left .z-hlayout-inner > button.z-button {
 	width: 30px;
 	height: 30px;

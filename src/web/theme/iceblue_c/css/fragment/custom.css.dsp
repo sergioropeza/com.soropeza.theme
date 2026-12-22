@@ -2644,6 +2644,11 @@ html.sop-compact .adwindow-form.form-label-above-input .z-checkbox {
 	background-image: linear-gradient(90deg, var(--sop-header-bg), var(--sop-header-bg-end)) !important;
 	color: #fff;
 }
+<%-- ZK pads the north region by 2px around the header: paint it too, or the header gets a white frame --%>
+.desktop-north.z-north {
+	background-color: var(--sop-header-bg) !important;
+	background-image: linear-gradient(90deg, var(--sop-header-bg), var(--sop-header-bg-end)) !important;
+}
 .desktop-header .desktop-header-username.z-label,
 .desktop-header .systemStatus,
 .desktop-header .desktop-user-panel a.link.z-toolbarbutton,

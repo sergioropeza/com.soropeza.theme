@@ -2622,6 +2622,18 @@ html.sop-compact .adwindow-form.form-label-above-input .z-checkbox {
 	overflow-x: clip;
 	overflow-y: visible;
 }
+<%-- the bandbox box is 22px high while its input is 30px, so the row centered the box and the input hung
+     4px below the menu button; give the box the input height, and the button the same size and shape --%>
+.desktop-header .global-search-box.z-bandbox {
+	height: 30px;
+}
+.desktop-header .desktop-header-left .z-hlayout-inner > button.z-button {
+	width: 30px;
+	height: 30px;
+	margin-left: 4px;
+	padding: 0;
+	border-radius: 999px;
+}
 
 <%-- on by default: only an explicit 'N' keeps the plain white header --%>
 <c:if test="${u:sysConfig('SOP_THEME_HEADER_COLORED', 'Y') != 'N'}">

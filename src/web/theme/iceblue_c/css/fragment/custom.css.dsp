@@ -2675,6 +2675,11 @@ html.sop-compact .adwindow-form.form-label-above-input .z-checkbox {
 	color: #fff !important;
 	box-shadow: none !important;
 }
+<%-- the button sits over the input: once the input turns white, the white icon has to change too --%>
+.desktop-header .global-search-box.z-bandbox:focus-within > .z-bandbox-button {
+	background: transparent !important;
+	color: var(--sop-accent-text) !important;
+}
 </c:if>
 
 <%-- ===================================================================== --%>

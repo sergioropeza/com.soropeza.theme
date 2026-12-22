@@ -63,7 +63,7 @@ where each setting is stored:
 
 | Tab | Options | Stored in | Level |
 |---|---|---|---|
-| Appearance | Sample styles, accent color with a contrast check, labels above the fields, field label size | SysConfig `SOP_THEME_ACCENT_COLOR`, `ZK_FIELD_LABEL_ABOVE_INPUT`, `SOP_THEME_LABEL_FONT_SIZE` | System / tenant |
+| Appearance | Sample styles, accent color with a contrast check, header in the accent color and name beside the logo, labels above the fields, field label size | SysConfig `SOP_THEME_ACCENT_COLOR`, `SOP_THEME_HEADER_COLORED`, `SOP_THEME_HEADER_NAME`, `ZK_FIELD_LABEL_ABOVE_INPUT`, `SOP_THEME_LABEL_FONT_SIZE` | System / tenant |
 | Dark mode | For everyone, by role or by user, and by organization | Theme Customization (`AD_UserDef_Theme`) | Tenant |
 | Login | Split screen, left panel, color, logo, with a preview | Theme Customization; SysConfig `APPLICATION_LOGIN_LEFT_PANEL_SHOWN`, `SOP_LOGIN_HERO_COLOR`, `ZK_LOGO_LARGE`, `SOP_LOGIN_HERO_LOGO_WHITE` | System |
 | Login texts | The 11 texts of the panel in every system language, and which ones are hidden | Message (`AD_Message` and its translations) | System |
@@ -85,6 +85,17 @@ Spanish session still sees the form in Spanish.
 SysConfig `SOP_THEME_ACCENT_COLOR` (System tenant) with a hex color, e.g. `#0F766E`. The hover, soft
 background, selection and focus shades are derived from it, in light and dark mode. Empty or invalid means
 the default blue (`#2563eb`). It shows after a browser reload.
+
+## Header
+
+The top bar of the desktop is painted with a gradient of the accent color and white text. Its lightness
+is capped (OKLCH `l` at most 0.55) so the text keeps a 4.5:1 contrast with a light accent; browsers without
+relative colors use the accent mixed with 20% black. In dark mode the gradient is darker. It is on by
+default: SysConfig `SOP_THEME_HEADER_COLORED=N` (System tenant) restores the white header.
+
+SysConfig `SOP_THEME_HEADER_NAME` (System tenant) shows a name beside the logo, up to 40 characters among
+unaccented letters, digits, spaces and `. & _ ( ) -` (the value goes into a CSS string, so anything else is
+ignored). It is hidden on screens narrower than 768px. Both show after a browser reload.
 
 ## Dark mode
 

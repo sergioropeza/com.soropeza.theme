@@ -64,7 +64,7 @@ siguen siendo donde se guarda cada opción:
 
 | Pestaña | Opciones | Se guarda en | Nivel |
 |---|---|---|---|
-| Apariencia | Estilos de ejemplo, color de acento con control de contraste, etiquetas arriba de los campos, tamaño de las etiquetas | SysConfig `SOP_THEME_ACCENT_COLOR`, `ZK_FIELD_LABEL_ABOVE_INPUT`, `SOP_THEME_LABEL_FONT_SIZE` | System / empresa |
+| Apariencia | Estilos de ejemplo, color de acento con control de contraste, encabezado con el color de acento y nombre junto al logo, etiquetas arriba de los campos, tamaño de las etiquetas | SysConfig `SOP_THEME_ACCENT_COLOR`, `SOP_THEME_HEADER_COLORED`, `SOP_THEME_HEADER_NAME`, `ZK_FIELD_LABEL_ABOVE_INPUT`, `SOP_THEME_LABEL_FONT_SIZE` | System / empresa |
 | Modo oscuro | Para todos, por rol o por usuario, y por organización | Theme Customization (`AD_UserDef_Theme`) | Empresa |
 | Login | Pantalla dividida, panel izquierdo, color, logo, con vista previa | Theme Customization; SysConfig `APPLICATION_LOGIN_LEFT_PANEL_SHOWN`, `SOP_LOGIN_HERO_COLOR`, `ZK_LOGO_LARGE`, `SOP_LOGIN_HERO_LOGO_WHITE` | System |
 | Textos del login | Los 11 textos del panel en cada idioma del sistema, y cuáles se ocultan | Mensaje (`AD_Message` y sus traducciones) | System |
@@ -86,6 +86,19 @@ sesión en español sigue viendo la ventana en español.
 SysConfig `SOP_THEME_ACCENT_COLOR` (client System) con un color hexadecimal, p. ej. `#0F766E`. Los tonos
 de hover, fondo suave, selección y foco se calculan a partir de él, en modo claro y oscuro. Vacío o
 inválido = el azul por defecto (`#2563eb`). Se ve al recargar el navegador.
+
+## Encabezado
+
+La barra superior del escritorio se pinta con un degradado del color de acento y texto blanco. Su
+luminosidad tiene un tope (OKLCH `l` de 0,55 como máximo) para que el texto mantenga un contraste de 4,5:1
+con un acento claro; los navegadores sin colores relativos usan el acento mezclado con 20% de negro. En
+modo oscuro el degradado es más oscuro. Viene activo por defecto: el SysConfig
+`SOP_THEME_HEADER_COLORED=N` (client System) vuelve al encabezado blanco.
+
+El SysConfig `SOP_THEME_HEADER_NAME` (client System) muestra un nombre junto al logo, de hasta 40
+caracteres entre letras sin acentos, números, espacios y `. & _ ( ) -` (el valor va dentro de un string de
+CSS, así que cualquier otro se ignora). Se oculta en pantallas de menos de 768px. Los dos se ven al
+recargar el navegador.
 
 ## Modo oscuro
 

@@ -2690,6 +2690,10 @@ html.sop-compact .adwindow-form.form-label-above-input .z-checkbox {
 .desktop-header-left img {
 	filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #fff);
 }
+<%-- the outline spreads past the image and the row clips at its left edge: leave room for it --%>
+.desktop-header .desktop-header-left > .z-hlayout-inner:first-child {
+	padding-left: 4px;
+}
 .desktop-header .global-search-box.z-bandbox > input.z-bandbox-input {
 	background: rgba(255, 255, 255, 0.16);
 	border-color: rgba(255, 255, 255, 0.3);

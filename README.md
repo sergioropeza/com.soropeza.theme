@@ -28,12 +28,13 @@ iDempiere 13 with the default `iceblue_c` theme.
 
 ## Installation
 
-1. Download the `.jar`, `2Pack_1.0.0.zip` and `2Pack_1.1.0.zip` from the
+1. Download the `.jar`, `2Pack_1.0.0.zip`, `2Pack_1.1.0.zip` and `2Pack_1.2.0.zip` from the
    [latest release](https://github.com/sergioropeza/com.soropeza.theme/releases/latest).
 2. Copy the jar to the server's `plugins/` folder (or install it from the Felix console) and **restart**
    the server.
-3. Log in as **System** and import `2Pack_1.0.0.zip` and then `2Pack_1.1.0.zip` from the **Pack In**
-   window. When upgrading from 1.0.x, import only `2Pack_1.1.0.zip`.
+3. Log in as **System** and import `2Pack_1.0.0.zip`, `2Pack_1.1.0.zip` and `2Pack_1.2.0.zip`, in that
+   order, from the **Pack In** window. When upgrading, import only the packages newer than the installed
+   version (from 1.1.x, only `2Pack_1.2.0.zip`).
 4. Reload the browser with **Ctrl+Shift+R**.
 
 To uninstall, first turn off dark mode, the split login and the gadgets in Theme Configuration and
@@ -62,7 +63,7 @@ the two buttons next to their name.
 
 - Color changes show after reloading the browser (Ctrl+Shift+R); dark mode and gadgets on the next login.
 - Importing `2Pack_1.0.0.zip` again resets the login color and texts: set them again from the form.
-  `2Pack_1.1.0.zip` only adds the texts of the form and changes nothing else.
+  `2Pack_1.1.0.zip` and `2Pack_1.2.0.zip` only add the texts of the form and change nothing else.
 - Some forms paint their own colors and may stay light in dark mode.
 - If another plugin also provides `iceblue_c/css/fragment/custom.css.dsp`, only one of them is loaded.
 

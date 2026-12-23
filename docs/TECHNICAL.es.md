@@ -41,11 +41,15 @@ equivalentes en `modern-dark.css.dsp`).
    aplicarlo solo al arrancar). Crea el tipo de entidad `SOP`, la ventana **Configuración del tema**, su
    entrada de menú, los 11 textos del login (inglés + `es_CO`) y el SysConfig `SOP_LOGIN_HERO_COLOR`.
 5. Después importar `2pack/2Pack_1.1.0.zip`: los 109 mensajes `SOP_Cfg*` con los textos de la ventana
-   (inglés + `es_CO`). Al actualizar desde 1.0.x, es el único paquete a importar.
+   (inglés + `es_CO`).
+6. Después importar `2pack/2Pack_1.2.0.zip`: los 5 mensajes de las opciones del encabezado (inglés +
+   `es_CO`). Al actualizar, importar solo los paquetes más nuevos que la versión instalada: `2Pack_1.1.0.zip`
+   y `2Pack_1.2.0.zip` desde 1.0.x, `2Pack_1.2.0.zip` desde 1.1.x.
 
 **Línea de comandos:** `RUN_ApplyPackInFromFolder.sh` solo aplica zips con nombre
 `yyyymmddHHMM_<ValorDelClient>_<descripción>.zip`, así que hay que copiar antes el 2Pack con un nombre como
-`202611090000_SYSTEM_SoropezaTheme.zip` (y `202612100000_SYSTEM_SoropezaTheme110.zip` para el 1.1.0). La
+`202611090000_SYSTEM_SoropezaTheme.zip` (`202612100000_SYSTEM_SoropezaTheme110.zip` para el 1.1.0 y
+`202612220000_SYSTEM_SoropezaTheme120.zip` para el 1.2.0). La
 ventana Pack In acepta los zips tal cual.
 
 **Reimportar** `2Pack_1.0.0.zip` vuelve el color del panel del login y sus textos a los valores por defecto, porque
@@ -64,7 +68,7 @@ siguen siendo donde se guarda cada opción:
 
 | Pestaña | Opciones | Se guarda en | Nivel |
 |---|---|---|---|
-| Apariencia | Estilos de ejemplo, color de acento con control de contraste, etiquetas arriba de los campos, tamaño de las etiquetas | SysConfig `SOP_THEME_ACCENT_COLOR`, `ZK_FIELD_LABEL_ABOVE_INPUT`, `SOP_THEME_LABEL_FONT_SIZE` | System / empresa |
+| Apariencia | Estilos de ejemplo, color de acento con control de contraste, encabezado con el color de acento y nombre junto al logo, etiquetas arriba de los campos, tamaño de las etiquetas | SysConfig `SOP_THEME_ACCENT_COLOR`, `SOP_THEME_HEADER_COLORED`, `SOP_THEME_HEADER_NAME`, `ZK_FIELD_LABEL_ABOVE_INPUT`, `SOP_THEME_LABEL_FONT_SIZE` | System / empresa |
 | Modo oscuro | Para todos, por rol o por usuario, y por organización | Theme Customization (`AD_UserDef_Theme`) | Empresa |
 | Login | Pantalla dividida, panel izquierdo, color, logo, con vista previa | Theme Customization; SysConfig `APPLICATION_LOGIN_LEFT_PANEL_SHOWN`, `SOP_LOGIN_HERO_COLOR`, `ZK_LOGO_LARGE`, `SOP_LOGIN_HERO_LOGO_WHITE` | System |
 | Textos del login | Los 11 textos del panel en cada idioma del sistema, y cuáles se ocultan | Mensaje (`AD_Message` y sus traducciones) | System |
@@ -86,6 +90,19 @@ sesión en español sigue viendo la ventana en español.
 SysConfig `SOP_THEME_ACCENT_COLOR` (client System) con un color hexadecimal, p. ej. `#0F766E`. Los tonos
 de hover, fondo suave, selección y foco se calculan a partir de él, en modo claro y oscuro. Vacío o
 inválido = el azul por defecto (`#2563eb`). Se ve al recargar el navegador.
+
+## Encabezado
+
+La barra superior del escritorio se pinta con un degradado del color de acento y texto blanco. Su
+luminosidad tiene un tope (OKLCH `l` de 0,55 como máximo) para que el texto mantenga un contraste de 4,5:1
+con un acento claro; los navegadores sin colores relativos usan el acento mezclado con 20% de negro. En
+modo oscuro el degradado es más oscuro. Viene activo por defecto: el SysConfig
+`SOP_THEME_HEADER_COLORED=N` (client System) vuelve al encabezado blanco.
+
+El SysConfig `SOP_THEME_HEADER_NAME` (client System) muestra un nombre junto al logo, de hasta 40
+caracteres entre letras sin acentos, números, espacios y `. & _ ( ) -` (el valor va dentro de un string de
+CSS, así que cualquier otro se ignora). Se oculta en pantallas de menos de 768px. Los dos se ven al
+recargar el navegador.
 
 ## Modo oscuro
 

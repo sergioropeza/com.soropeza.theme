@@ -2583,3 +2583,153 @@ html.sop-compact .adwindow-form.form-label-above-input .z-checkbox {
 		grid-template-columns: 1fr;
 	}
 }
+
+<%-- ===================================================================== --%>
+<%-- branded header (SysConfig SOP_THEME_HEADER_NAME / _COLORED)            --%>
+<%-- ===================================================================== --%>
+<%-- the name goes into a CSS string: every character is checked (DSP has no regex) --%>
+<c:set var="sopName" value="${c:trim(u:sysConfig('SOP_THEME_HEADER_NAME', ''))}"/>
+<c:set var="sopNameOk" value="${c:length(sopName) > 0 and c:length(sopName) <= 40}"/>
+<c:if test="${sopNameOk}"><c:forEach var="i" begin="0" end="${c:length(sopName) - 1}"><c:if test="${c:indexOf('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .&_()-', c:substring(sopName, i, i + 1)) < 0}"><c:set var="sopNameOk" value="${false}"/></c:if></c:forEach></c:if>
+<c:if test="${sopNameOk}">
+.desktop-header-left > .z-hlayout-inner:first-child {
+	display: flex;
+	align-items: center;
+}
+.desktop-header-left > .z-hlayout-inner:first-child::after {
+	content: "${sopName}";
+	margin: 0 12px 0 10px;
+	font-size: 16px;
+	font-weight: 700;
+	white-space: nowrap;
+}
+@media screen and (max-width: 767px) {
+	.desktop-header-left > .z-hlayout-inner:first-child::after { display: none; }
+}
+</c:if>
+
+.desktop-header .global-search-box.z-bandbox > input.z-bandbox-input {
+	border-radius: 999px;
+	padding-left: 16px;
+}
+<%-- the button sits over the right end of the input: same rounded end --%>
+.desktop-header .global-search-box.z-bandbox > .z-bandbox-button {
+	border-radius: 0 999px 999px 0;
+}
+<%-- the row is 24px high and ZK hides its overflow, which cut the 30px search box and the top of the logo
+     with its outline; clip only sideways so a long row still does not run into the user panel --%>
+.desktop-header .desktop-header-left.z-hlayout {
+	overflow-x: clip;
+	overflow-y: visible;
+}
+<%-- the bandbox box is 22px high while its input is 30px, so the row centered the box and the input hung
+     4px below the menu button; give the box the input height, and the button the same size and shape --%>
+.desktop-header .global-search-box.z-bandbox {
+	height: 30px;
+}
+<%-- the icon sat at the top of the 30px button; center it, a bit off the rounded end --%>
+.desktop-header .global-search-box.z-bandbox > .z-bandbox-button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	padding: 0 4px 0 0;
+}
+.desktop-header .global-search-box.z-bandbox > input.z-bandbox-input {
+	padding-right: 36px;
+}
+.desktop-header .desktop-header-left .z-hlayout-inner > button.z-button {
+	width: 30px;
+	height: 30px;
+	margin-left: 4px;
+	padding: 0;
+	border-radius: 999px;
+}
+
+<%-- on by default: only an explicit 'N' keeps the plain white header --%>
+<c:if test="${u:sysConfig('SOP_THEME_HEADER_COLORED', 'Y') != 'N'}">
+:root {
+	<%-- fallback for browsers without relative colors --%>
+	--sop-header-bg: color-mix(in srgb, var(--sop-accent) 80%, #000000);
+	--sop-header-bg-end: color-mix(in srgb, var(--sop-header-bg) 75%, #000000);
+}
+<%-- the accent, with its lightness capped so the white text keeps >= 4.5:1 (OKLCH). A custom property
+     accepts any value, so a second declaration in the same rule would always win over the fallback and
+     leave the header transparent in browsers without relative colors: it has to go behind @supports --%>
+@supports (color: oklch(from red l c h)) {
+	:root {
+		--sop-header-bg: oklch(from var(--sop-accent) min(l, 0.55) c h);
+	}
+}
+.desktop-header {
+	--zk-desktop-header-background-color: var(--sop-header-bg);
+	background-color: var(--sop-header-bg) !important;
+	background-image: linear-gradient(90deg, var(--sop-header-bg), var(--sop-header-bg-end)) !important;
+	color: #fff;
+}
+<%-- ZK pads the north region by 2px around the header: paint it too, or the header gets a white frame --%>
+.desktop-north.z-north {
+	background-color: var(--sop-header-bg) !important;
+	background-image: linear-gradient(90deg, var(--sop-header-bg), var(--sop-header-bg-end)) !important;
+}
+.desktop-header .desktop-header-username.z-label,
+.desktop-header .systemStatus,
+.desktop-header .desktop-user-panel a.link.z-toolbarbutton,
+.desktop-header .desktop-user-panel a.link.z-toolbarbutton *,
+.desktop-header .desktop-user-panel a.link.z-toolbarbutton .z-toolbarbutton-content::before {
+	color: #fff !important;
+}
+.desktop-header .desktop-user-panel a.link.z-toolbarbutton:hover,
+.desktop-header .desktop-header-username:hover {
+	background: rgba(255, 255, 255, 0.16) !important;
+}
+.desktop-header .desktop-user-panel .z-separator-vertical-bar {
+	opacity: 0.3;
+}
+<%-- the logo is transparent with dark parts: a thin white outline keeps it readable on the color --%>
+.desktop-header-left img {
+	filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 2px #fff);
+}
+<%-- the outline spreads past the image and the row clips at its left edge: leave room for it --%>
+.desktop-header .desktop-header-left > .z-hlayout-inner:first-child {
+	padding-left: 4px;
+}
+.desktop-header .global-search-box.z-bandbox > input.z-bandbox-input {
+	background: rgba(255, 255, 255, 0.16);
+	border-color: rgba(255, 255, 255, 0.3);
+	color: #fff;
+}
+.desktop-header .global-search-box.z-bandbox > input.z-bandbox-input::placeholder {
+	color: rgba(255, 255, 255, 0.85);
+}
+.desktop-header .global-search-box.z-bandbox > input.z-bandbox-input:focus {
+	background: var(--sop-surface);
+	border-color: var(--sop-surface);
+	color: var(--sop-text);
+}
+.desktop-header .global-search-box.z-bandbox > input.z-bandbox-input:focus::placeholder {
+	color: var(--sop-text-muted);
+}
+.desktop-header .global-search-box.z-bandbox > .z-bandbox-button,
+.desktop-header-left button.z-button {
+	background: rgba(255, 255, 255, 0.16) !important;
+	border-color: transparent !important;
+	color: #fff !important;
+	box-shadow: none !important;
+}
+<%-- the button sits over the input: once the input turns white, the white icon has to change too --%>
+.desktop-header .global-search-box.z-bandbox:focus-within > .z-bandbox-button {
+	background: transparent !important;
+	color: var(--sop-accent-text) !important;
+}
+</c:if>
+
+<%-- ===================================================================== --%>
+<%-- window toolbar                                                         --%>
+<%-- ===================================================================== --%>
+.adwindow-toolbar .toolbar-button:not([disabled]) [class*="z-icon"] {
+	color: var(--sop-accent-text);
+}
+.adwindow-toolbar .font-icon-toolbar-button.toolbar-button:has(.z-icon-Save):not([disabled]) [class*="z-icon"] {
+	color: inherit;
+}
